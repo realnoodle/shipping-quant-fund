@@ -12,7 +12,7 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 - Strategy, risk and paper trading code is Python 3.11, the version QuantConnect uses, with the standard library only. Pages, the macro board and the download stay in JavaScript.
 - `fund/` holds calculations only: no files, no internet, no QuantConnect. `signals.py` says what to hold, `portfolio.py` turns that into orders, `paper.py` keeps the paper account. Add a signal as a function in `signals.py`, and it runs in both places.
-- `quantconnect/main.py` runs those same signals there. Only this folder may load QuantConnect or use its order calls, and its files must refuse live mode. Never put a rule there that `fund/` does not have.
+- `quantconnect/main.py` runs those same signals there. Only this folder may load QuantConnect or use its order calls, and every class there must begin `initialize` by refusing live mode. Never put a rule there that `fund/` does not have.
 - Python tests are `test/test_*.py`. A test shows that a signal gives the same trades in `fund/paper.py` and in `quantconnect/main.py`.
 - JavaScript is plain, with no build step and no dependencies. Files must work both in Node (`module.exports`) and as a plain `<script>`.
 - `engine/` holds the JavaScript calculations only: no DOM, no fetch, no global state. Pages import from it. `engine/calendar.js` stays for idea 1; new code uses `fund/expiry.py`.

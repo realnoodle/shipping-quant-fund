@@ -26,9 +26,11 @@ const PROGRAMS = [/\bos\.(system|popen)\b/, /\b(npx|bunx|uvx|pnpm|yarn)\s/, /\b(
 const HIDDEN = [/\beval\s*\(/, /\bexec\s*\(\s*["'`]/, /\bnew\s+Function\b/, /\bimport\s*\(/, /\b__import__\b/, /\b([g]etBuiltinModule|[c]reateRequire|[_]linkedBinding)\b/, /\bprocess\.binding\b/];
 // Python only. No Python file needs a web address. QuantConnect can download, send messages and read remote files.
 const PYTHON_NETWORK = [/https?:\/\//i, /\.(download|notify)\b/i, /\bremote_?file\b/i, /\bread_(csv|json|html|xml|table|excel|parquet|feather|pickle)\b/];
-const PYTHON_HIDDEN = [/(?<![.\w])(exec|compile|globals|vars)\s*\(/, /__builtins__|\._?(os|sys)\b/];
-// QuantConnect's order calls. They are simulated in a backtest, so quantconnect/ may use them, but only in a file that refuses to run live.
-const PYTHON_ORDERS = /\.(\w*order|set_?holdings|liquidate|exercise_?option|buy|sell)\s*\(/i, REFUSES_LIVE = /^ +if self\.live_mode:\n +raise\b/m;
+// Listed modules load some of these themselves, so "from pathlib import os" would hand them on.
+const SYSTEM = "_*(os|sys|io|subprocess|socket|shutil|importlib|builtins|asyncio|pkgutil|inspect|codecs)";
+const PYTHON_HIDDEN = [/(?<![.\w])(exec|compile|globals|vars)\s*\(/, /__builtins__/, new RegExp(`\\.${SYSTEM}\\b`)];
+// QuantConnect's order calls. They are simulated in a backtest, so quantconnect/ may use them, but only where refusesLive() holds.
+const PYTHON_ORDERS = /\.(\w*order|set_?holdings|liquidate|exercise_?option|buy|sell)\s*\(/i;
 const SENDING = [/\bmethod["']?\s*[:=,}]/, /["'`](POST|PUT|PATCH|DELETE)["'`]/];
 const ORDERS = [/\btrade\/v\d/i, /[/]orders\b/i, /(place|submit|send|create)_?(multileg_?)?order/i, /\border_?send\b/i, /set_?brokerage_?model/i, /\blean\s+(live|cloud\s+live)\b/i, /\blive\/create\b/i];
 const SAXO = /(saxobank\.com(?!\/sim\/openapi\/)|\blogonvalidation\.net)/i;
@@ -49,6 +51,23 @@ function loadedByScript(text) {
 function loadedByPython(text) {
   return [...text.matchAll(/(?:^|[;:])[ \t]*(?:from[ \t]+(\S+)[ \t]+import\b|import[ \t]+([^\n;#]+))/gm)]
     .flatMap(m => (m[1] ? [m[1]] : m[2].split(",").map(x => x.trim().split(/\s/)[0])).map(name => [m.index + m[0].search(/\S/), name]));
+}
+
+// Names taken out of a module, as [position, name].
+function namesFromPython(text) {
+  return [...text.matchAll(/\bfrom[ \t]+\S+[ \t]+import\b((?:[ \t]|\\\r?\n)*\([^)]*\)|(?:\\\r?\n|[^\n;])*)/g)]
+    .flatMap(m => m[1].replace(/#.*/g, "").split(/[(),]/).map(x => [m.index, x.replace(/\\/g, " ").trim().split(/\s/)[0]]));
+}
+// True when the file has a class, and every class starts its only initialize by refusing live mode. Text in quotes does not count.
+function refusesLive(text) {
+  const lines = text.replace(/("""|''')[\s\S]*?\1/g, "").split("\n").filter(l => l.trim() && !/^\s*#/.test(l)), indent = l => l.search(/\S/);
+  const starts = lines.flatMap((l, i) => (/^\s*class\b/.test(l) ? [i] : []));
+  return starts.length > 0 && starts.every(at => {
+    const after = lines.slice(at + 1), end = after.findIndex(l => indent(l) <= indent(lines[at])), body = end < 0 ? after : after.slice(0, end);
+    const own = body.length ? indent(body[0]) : 0, first = body.findIndex(l => indent(l) === own && /^\s*def initialize\(self\):\s*$/.test(l));
+    return first >= 0 && body.filter(l => /\binitialize\b\s*(\(self\)|=)/i.test(l)).length === 1
+      && /^\s*if self\.live_mode:\s*$/.test(body[first + 1] ?? "") && /^\s*raise\b/.test(body[first + 2] ?? "") && indent(body[first + 2]) > indent(body[first + 1]);
+  });
 }
 
 // files: [{ path, text }]. Returns "path:line: problem" for each find. It never repeats the text it found, because that could be a key.
@@ -90,7 +109,9 @@ function checkFiles(files) {
       if ((!/^\.\.?\//.test(name ?? "") || /node_modules/.test(name)) && !NODE_MODULES.includes(plain) && !(starts && (name === null || plain === "child_process"))) say(lineAt(at), "loads something that is not on the list");
     }
     if (python) for (const [at, name] of loadedByPython(text)) if (!name.startsWith(".") && !pythonModules(file).includes(name.split(".")[0])) say(lineAt(at), "loads something that is not on the list");
-    if (quantconnect && loadedByPython(text).some(([, name]) => name === "AlgorithmImports") && !REFUSES_LIVE.test(text)) out.push(`${file}: a QuantConnect file that does not refuse live trading`);
+    if (python) for (const [at, name] of namesFromPython(text)) if (new RegExp(`^(${SYSTEM}|_.*)$`).test(name)) say(lineAt(at), "takes a system module out of another module");
+    if (quantconnect && (PYTHON_ORDERS.test(text) || loadedByPython(text).some(([, name]) => name.startsWith("AlgorithmImports"))) && !refusesLive(text))
+      out.push(`${file}: every class in a QuantConnect file must start initialize by refusing live mode, and orders need such a class`);
     if (/^\.claude\/agents\//.test(file) && !/^tools:[ \t]*[A-Z][^*\n]*$/m.test(text.split(/^---$/m)[1] ?? "")) out.push(`${file}: an agent without a list of tools gets all of them`);
     if (/(^|\/)package\.json$/.test(file) && /"(\w*[dD]ependencies|(pre|post)?install|prepare)"\s*:/.test(text)) out.push(`${file}: adds outside code`);
   }

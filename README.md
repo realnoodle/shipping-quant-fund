@@ -158,7 +158,7 @@ What protects a real broker account:
 
 The check is one of the tests, so it runs on every pull request. To run it alone: `node scripts/check-code.js`. The paper account has no guardrails in code for now, by the owner's choice. Its trading rules and loss limits are issue 12.
 
-Python code is held to the same check, with one difference. Strategies for QuantConnect contain order calls, which are simulated in a backtest. They are allowed only in `quantconnect/`, and only in a file that stops at once if someone starts it live. `fund/`, where the decisions are made, may not use the internet, open files or load QuantConnect.
+Python code is held to the same check, with one difference. Strategies for QuantConnect contain order calls, which are simulated in a backtest. They are allowed only in `quantconnect/`, and every class there must begin by stopping if someone starts it live. `fund/`, where the decisions are made, may not use the internet, open files or load QuantConnect.
 
 What they cannot stop:
 

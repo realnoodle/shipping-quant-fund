@@ -58,6 +58,37 @@ test("Python code cannot reach a broker or the internet, hide code or hold a key
   for (const bad of [`${imp} json`, `from pathlib ${imp} Path`, `x = open("a")`]) assert.ok(find(bad, "fund/x.py").length, bad);
 });
 
+test("a QuantConnect file must refuse live mode at the start of every class", () => {
+  const imp = "imp" + "ort", load = `from AlgorithmImports ${imp} *\n`, order = "        self.market_order(a, 1)\n", refuse = `        if self.live_mode:\n            raise RuntimeError("x")\n`;
+  const algorithm = (name, body, doc = "") => `class ${name}(QCAlgorithm):\n${doc}    def initialize(self):\n${body}`, good = algorithm("A", refuse + order), file = "quantconnect/x.py";
+  assert.deepEqual(find(load + good, file), []);
+  assert.deepEqual(find(load + algorithm("A", refuse + order, `    """Text."""\n    x = 1\n\n`) + "\n\n" + good.replace("A(", "B("), file), []);
+  for (const [why, bad] of Object.entries({
+    "orders without a class": "def go(a):\n    a.market_order(b, 1)\n",
+    "QuantConnect without a class": load,
+    "only the first class refuses": load + good + algorithm("B", order),
+    "only the last class refuses": load + algorithm("B", order) + good,
+    "a class built on the first one": load + good + `class B(A):\n    def initialize(self):\n${order}`,
+    "refusal in another function": load + algorithm("A", order) + "    def other(self):\n" + refuse,
+    "refusal in the class description": load + algorithm("A", order, `    """\n    def initialize(self):\n${refuse}    """\n`),
+    "refusal in the method description": load + algorithm("A", `        """\n${refuse}        """\n${order}`),
+    "refusal after an order": load + algorithm("A", order + refuse),
+    "refusal in a comment": load + algorithm("A", refuse.replace(/^/gm, "#") + "\n" + order),
+    "refusal that only sometimes applies": load + algorithm("A", refuse.replace("live_mode:", "live_mode and x:") + order),
+    "a second initialize": load + good + `    def initialize(self):\n${order}`,
+    "no initialize": load + "class A(QCAlgorithm):\n    def on_data(self, data):\n" + order,
+  })) assert.ok(find(bad, file).length, why);
+});
+
+test("Python cannot take the operating system out of an allowed module", () => {
+  const imp = "imp" + "ort";
+  for (const file of ["fund/x.py", "scripts/x.py", "test/x.py", "quantconnect/x.py"])
+    for (const bad of [`from random ${imp} _os`, `from random ${imp} (Random,\n  _os as x)`, `from random ${imp} \\\n  _os`, `from statistics ${imp} mean, sys`, `random._o` + "s.remove(x)", "statistics.sy" + "s.modules"])
+      assert.ok(find(bad, file).some(p => /takes a system|cannot read/.test(p)), `${file}: ${bad}`);
+  assert.ok(find(`from pathlib ${imp} os`, "scripts/x.py").length);
+  assert.deepEqual(find(`from pathlib ${imp} Path\nfrom fund.signals ${imp} SIGNALS, basket  # os\nfrom unittest ${imp} mock`, "test/x.py"), []);
+});
+
 test("keys are found in any file, and the report does not repeat them", () => {
   const fake = "abcd1234" + "efgh5678ijkl";
   for (const bad of [`pass` + `word = "${fake}"`, `"client_sec` + `ret": "${fake}"`, `Bea` + `rer ${fake}`, "ey" + `J${fake}.${fake}`, `gh` + `p_${fake}`, "-----BEGIN PRIV" + "ATE KEY-----"]) {
