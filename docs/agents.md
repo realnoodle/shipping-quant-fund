@@ -34,11 +34,29 @@ An ordinary Claude Code session starts the agents one at a time. It has no vote.
 - If an agent returns a question or an error, it goes back to the agent whose file caused it. Files from earlier rounds are kept, with the reason for the new round.
 - Finished work goes into a pull request, which follows `docs/reviewing.md`.
 
+## The pass mark
+
+The more ideas we try, the more likely it is that a worthless one passes by luck. The mark therefore rises with the number of tries.
+
+Let k be the number of tries on the same kind of data, including the new one. The mark is the t-value that luck alone exceeds with probability 2.5% / k (a Bonferroni correction, normal approximation). In Python: `statistics.NormalDist().inv_cdf(1 - 0.025 / k)`, rounded to two decimals.
+
+| k | 1 | 8 | 9 | 10 | 12 | 15 | 20 |
+|---|---|---|---|---|---|---|---|
+| Mark | 1.96 | 2.73 | 2.77 | 2.81 | 2.87 | 2.94 | 3.02 |
+
+- **A try** is any run of a rule on real prices that could have been recorded as passed. A rerun after a change of data, period or parameter is a new try.
+- **Not a try:** checking code against a known result, and runs labelled as background beforehand, because they cannot pass.
+- **One exception:** a rerun that corrects an error replaces the first run. The error must be provable without looking at the result, and both results are reported.
+- k and the mark are written down with the rule, before the run. k never goes down, and dropped ideas stay in it.
+- Tries overlap, which makes the mark stricter than necessary. We do not discount for that, because the discount would be one more number to choose.
+- Share prices and option prices are counted separately. The current counts are in [ideas/README.md](../ideas/README.md).
+- An options test judged by resampling uses an interval instead of a t-value. The first one uses 95%, so its lower end is the 2.5th percentile. Later ones leave out 2.5% / k at the lower end.
+
 ## What holds when the agents are wrong
 
 The agents share one model, so six of them agreeing is one opinion. Three things do not depend on opinion:
 
-- **The pass mark** is fixed before the test.
+- **The pass mark** is fixed before the test, by the rule above.
 - **The limits** come from the owner. They are not code yet (issue 12), and the owner has said that the paper account does not need guardrails for now. Until then the risk officer checks by hand and says so.
 - **The tools** are restricted. The risk officer and the investment chief can only read: they have no shell and no editing tools. `test/agents.test.js` fails if that changes.
 

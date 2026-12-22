@@ -219,7 +219,7 @@ The six fund roles are set up as agents in `.claude/agents/`. How work passes be
 The share strategies come in this order:
 
 1. **Basket.** The four most traded tanker shares (FRO, DHT, INSW, STNG) and the four most traded dry bulk shares (SBLK, GNK, SB, PANL), by average dollar volume over the 30 days to 22 December 2026. Each gets 12,500 NOK, 100,000 NOK in all, reviewed monthly. This uses 30,000 of the 37,500 NOK loss limit and leaves room for one more full position. The basket claims no edge. Every other idea has to beat it. (Working rule, not reviewed by the owner.)
-2. **Trend rule.** Hold each half only while its index is above its 210-day average. Retest it unchanged on QuantConnect with merged and delisted companies. It passes with a t of at least 2 against the basket, if it is also no worse than the basket per unit of risk since 2018.
+2. **Trend rule.** Hold each half only while its index is above its 210-day average. Retest it unchanged on QuantConnect with merged and delisted companies. It passes with a t of at least 2.77 against the basket, because it is the ninth try on the same data (see [the pass mark](docs/agents.md#the-pass-mark)), if it is also no worse than the basket per unit of risk since 2018.
 3. **Events.** Canal and strait disruptions. Research only, until enough events are counted.
 4. **Pairs.** Last. The first form failed, see the [ideas tried](ideas/README.md).
 
