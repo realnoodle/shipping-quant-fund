@@ -57,17 +57,17 @@
   {
    "m": 3,
    "title": "Work out implied volatility from real option prices",
-   "body": "Replaces the earlier plan to estimate option prices from the VIX.\n\n- [ ] Implied volatility by strike and expiry for each day\n- [ ] Drop contracts that did not trade that day\n- [ ] Compare with how much the share moved afterwards"
+   "body": "Replaces the earlier plan to estimate option prices from the VIX.\n\n- [ ] Implied volatility by strike and expiry for each day\n- [ ] To measure volatility, drop contracts that did not trade that day\n- [ ] To choose a trade, use only the previous day's volume, because the day's own volume is not known yet\n- [ ] Keep open positions in the results on days without trading\n- [ ] Compare with how much the share moved afterwards"
   },
   {
    "m": 3,
    "title": "Compare three, six and nine month positions",
-   "body": "Repeat the README's modelled comparison with real prices, on QuantConnect if it has the data.\n\n- [ ] Buy at each monthly expiry, hold for one, two and three months\n- [ ] Single calls and puts, and spreads\n- [ ] Buy at the ask and sell at the bid, with Saxo's fees and dividends included\n- [ ] Own rule for early exercise of sold options before ex-dividend dates\n- [ ] Result as a share of the maximum loss, with the number of trades\n- [ ] Rules fixed before the first run, and the last years kept aside for one final check"
+   "body": "Repeat the README's modelled comparison with real prices, on QuantConnect if it has the data.\n\n**Main test, named before anything runs:** a call spread bought with about six months left and closed with two months left. Every other length, holding period and position type is background and cannot replace it afterwards.\n\n- [ ] Before the first run, settle the four choices proposed below. Record any change here with its reason\n- [ ] Background: buy at each monthly expiry with three, six or nine months left, hold for one, two and three months\n- [ ] Background: single calls and puts, and put spreads\n- [ ] Background: hold to expiry. The trading rule of closing with at least two months left stays\n- [ ] Results at the midpoint, partway and full bid and ask. Full bid and ask, buying at the ask and selling at the bid, decides\n- [ ] Saxo's fees and dividends included\n- [ ] Early exercise of sold options run twice: always when it pays the holder, and never\n- [ ] Result as a share of the maximum loss, with the number of trades\n- [ ] Trades bought monthly and held for about four months overlap. Allow for this when stating uncertainty, and report the number of non-overlapping periods beside the number of trades\n- [ ] Rules fixed before the first run, and the last years kept aside for one final check\n\n### Proposed rules for the main test\n\nThese are design choices, not findings. The reviewer challenges them before the first run.\n\n**Strikes.** Buy the listed call closest to the share price and sell the listed call closest to 20% above it, with the same expiry. Skip the month if either has no bid and ask, and report how many months were skipped.\n\n**Companies.** New York-listed tanker and dry bulk owners with listed options. The full list is written down before the first run and includes companies that later merged or were delisted. A company enters only once its options have met a volume threshold over the previous 20 trading days. The threshold is set from volume data alone, before any returns are seen. Which companies QuantConnect covers is not confirmed yet.\n\n**Entry.** Buy every month, on the first trading day after the monthly expiry, without a signal. Risk the same maximum loss on each company. Any later signal has to beat this baseline.\n\n**Pass.** At full bid and ask, both must hold:\n\n1. The average profit per unit of maximum loss is above zero.\n2. It beats holding shares with the same starting delta over the same days. Dividends, share trading costs and interest on cash count on both sides. The lower end of a 90% interval on the difference must be above zero.\n\nThe interval comes from resampling blocks of at least four calendar months, all companies together. The result is also reported without its best year. Anything else is recorded as \"not shown to work\".\n\nFrom 2012 to 2026 there are at most 45 non-overlapping four-month periods, and fewer once the last years are kept aside. A real but small advantage could easily miss this bar."
   },
   {
    "m": 4,
    "title": "Enforce the trading rules in code",
-   "body": "No agent can override these.\n\n- [ ] Reject any position without a known maximum loss\n- [ ] Maximum loss per position and per month, set by the owner\n- [ ] Maximum exposure per segment\n- [ ] Warn before ex-dividend dates when a sold option could be exercised\n- [ ] Test: a naked call and an uncovered short are both rejected"
+   "body": "No agent can override these. Shipping positions can move together, so several small positions can act like one large one. A limit per segment, such as tankers or dry bulk, is needed as well as a limit per position.\n\n- [ ] Reject any position without a known maximum loss\n- [ ] Maximum loss per position and per month, set by the owner\n- [ ] Maximum exposure per segment, set by the owner. The number is still open\n- [ ] Warn before ex-dividend dates when a sold option could be exercised\n- [ ] Test: a naked call and an uncovered short are both rejected"
   },
   {
    "m": 4,
@@ -92,7 +92,7 @@
   {
    "m": 5,
    "title": "Decide how much goes into each position",
-   "body": "Size positions by their maximum loss and by how much they move together.\n\n- [ ] Equal risk as the starting point\n- [ ] Compare with mean-variance\n- [ ] No single segment above its limit"
+   "body": "Size positions by their maximum loss and by how much they move together. Shipping positions can fall at the same time, so the segment limit matters as much as the size of each position.\n\n- [ ] Equal risk as the starting point\n- [ ] Compare with mean-variance\n- [ ] No single segment above its limit, which the owner has still to set"
   },
   {
    "m": 5,
@@ -112,7 +112,7 @@
   {
    "m": 6,
    "title": "Run the monthly paper trading cycle",
-   "body": "Twelve expiries, one year.\n\n- [ ] Decisions saved before the outcome is known, never edited afterwards\n- [ ] Each result recorded beside the reason for the trade\n- [ ] Compared with simply holding shipping shares\n- [ ] Review after six and twelve expiries"
+   "body": "Twelve expiries, one year. This tests discipline and cost estimates, not profit. A strategy with a true Sharpe ratio of 0.5 needs about 16 years of results to reach a t-statistic of 2.\n\n- [ ] Each idea's stopping rule written down before it starts\n- [ ] Decisions saved before the outcome is known, never edited afterwards\n- [ ] Each result recorded beside the reason for the trade\n- [ ] Assumed trading costs compared with real bid and ask prices\n- [ ] Compared with simply holding shipping shares, without calling the difference proof\n- [ ] Review after six and twelve expiries"
   },
   {
    "m": 7,
