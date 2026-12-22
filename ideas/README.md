@@ -19,4 +19,6 @@ This was the first run of the agents, for the expiry of 18 December 2026.
 - **The limit check could not run,** because issue 12 is not built.
 - The rule was posted on issue 6 at 22:08 UTC on 22 December 2026, before the first run.
 
-**Changed after the trial, 22 December 2026:** the risk officer no longer has a shell, so the lock on it was removed too. In a later session the other four agents loaded and the risk officer did not. The likely cause is that lock, but this was not confirmed.
+**Changed after the trial, 22 December 2026:** the risk officer no longer has a shell, so the lock on it was removed too. In a later session the other four agents loaded and the risk officer did not. After the lock was removed it appeared in two sessions, which points to the lock as the cause.
+
+The risk officer was then started by name, with only its reading tools, and given a made-up spread: buy a call at $4.10, sell one at $1.15, $8 in fees, 9.92 NOK to the dollar. That is a maximum loss of $303, or 3,005.76 NOK. It worked out the same amount by hand and blocked the trade for being 5.76 NOK over the limit. One correct check does not show that it always calculates correctly.
