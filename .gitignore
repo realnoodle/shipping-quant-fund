@@ -4,3 +4,4 @@ node_modules/
 # Downloaded third-party data is never committed
 data/raw/
 data/market.csv
+__pycache__/
