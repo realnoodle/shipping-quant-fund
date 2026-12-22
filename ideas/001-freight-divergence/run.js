@@ -1,8 +1,8 @@
-// Runs idea 1 once on the files that download.js saved. No network.
+// Runs idea 1 on the prices that scripts/download.js saved. Later prices are dropped here. No network.
 const fs = require("node:fs"), path = require("node:path");
 const { FUND, SHARES, buildTable, runRule, summarise } = require("./divergence.js");
-const END = "2026-12-18", dir = path.join(__dirname, "../../data/raw/001-freight-divergence");
-const series = Object.fromEntries([FUND, ...SHARES].map(s => [s, Object.fromEntries(JSON.parse(fs.readFileSync(path.join(dir, s + ".json"), "utf8")).rows.map(r => [r.date, r.adj]))]));
+const END = "2026-12-18", prices = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/raw/prices.json"), "utf8"));
+const series = Object.fromEntries([FUND, ...SHARES].map(s => [s, Object.fromEntries(prices[s].filter(r => r[0] <= END).map(([date, , adjusted]) => [date, adjusted]))]));
 const data = buildTable(series, END), { firstExpiry, months, excluded, untested } = runRule(data), r = summarise(months);
 const pc = x => (100 * x).toFixed(2) + "%";
 const line = (name, c) => console.log(`${name}: signal ${pc(c.A)} (sd ${pc(c.a)}, n ${c.n}), other ${pc(c.B)} (sd ${pc(c.b)}, m ${c.m}), gap ${pc(c.A - c.B)}, uncertainty ${pc(c.se)}, t ${c.t.toFixed(3)}`);

@@ -83,10 +83,12 @@ Before the run, the downloaded prices were checked for gaps, days without tradin
 To repeat it, from the top folder:
 
 ```
-node ideas/001-freight-divergence/download.js
+node scripts/download.js
 node ideas/001-freight-divergence/run.js
 node --test test/freight-divergence.test.js
 ```
+
+**Added after the decision, 22 December 2026:** the idea's own download script was removed, and the test now reads the prices from the shared `scripts/download.js`. It was run again on a fresh download with the rule unchanged, and every printed number was the same.
 
 Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front of the first command. Yahoo may revise old prices, so a later download can give slightly different numbers.
 
