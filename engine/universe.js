@@ -1,10 +1,21 @@
-// What the macro board follows. Shares are the New York listings. Oslo-only names are used for short positions.
+// What the macro board follows. Segments use the New York listings, so no company counts twice.
 const SEGMENTS = {
   tankers: { label: "Tankers", members: ["FRO", "DHT", "INSW", "STNG", "TNK", "NAT", "TRMD"], freight: "BWET" },
   dryBulk: { label: "Dry bulk", members: ["SBLK", "GNK", "DSX", "SB", "PANL"], freight: "BDRY" },
   containers: { label: "Containers", members: ["ZIM", "DAC", "GSL", "CMRE"] },
   gas: { label: "Gas", members: ["BWLP", "LPG", "FLNG"] },
 };
+// Oslo listings, in kroner. They are downloaded but are not segment members. sameAs names the New York listing of the same company.
+const OSLO = [
+  { id: "FRO.OL", segment: "tankers", sameAs: "FRO" }, { id: "HAFNI.OL", segment: "tankers" }, { id: "OET.OL", segment: "tankers" },
+  { id: "2020.OL", segment: "dryBulk" }, { id: "HSHP.OL", segment: "dryBulk" },
+  { id: "MPCC.OL", segment: "containers" }, { id: "BWLPG.OL", segment: "gas", sameAs: "BWLP" },
+];
+// Earlier prices are dropped, because the share hardly traded there: its price stood still on many days.
+const STARTS = { BWLP: "2024-04-29", TRMD: "2020-05-01", "MPCC.OL": "2018-01-01", "OET.OL": "2019-03-01" };
+// Days that Yahoo Finance lacks and that we accept. They are listed at each download but do not count as problems.
+const KNOWN_GAPS = { "BZ=F": ["2016-10-10", "2016-11-11"], "HG=F": ["2016-10-10", "2016-11-11", "2018-01-29"], "TIO=F": ["2016-10-10", "2016-11-11"],
+  "HO=F": ["2016-10-10", "2016-11-11"], "DX-Y.NYB": ["2016-10-10", "2016-11-11"], "^TNX": ["2016-11-11"], "OET.OL": ["2019-04-05"] };
 // diff: true means changes are measured in points, not per cent.
 const FORCES = [
   { id: "BZ=F", group: "Cargo", label: "Brent oil", unit: "$ a barrel" },
@@ -23,4 +34,4 @@ const FORCES = [
 const STRAITS = ["Strait of Hormuz", "Suez Canal", "Bab el-Mandeb Strait", "Panama Canal", "Cape of Good Hope"];
 const SHORTS = { NO0010791353: "MPC Container Ships", SGXZ69436764: "BW LPG", BMG4660A1036: "Himalaya Shipping",
   SGXZ53070850: "Hafnia", NO0011082075: "Höegh Autoliners", NO0010571680: "Wallenius Wilhelmsen" };
-if (typeof module !== "undefined") module.exports = { SEGMENTS, FORCES, STRAITS, SHORTS };
+if (typeof module !== "undefined") module.exports = { SEGMENTS, OSLO, STARTS, KNOWN_GAPS, FORCES, STRAITS, SHORTS };
