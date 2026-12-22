@@ -18,7 +18,8 @@ test("code that could reach a broker is found", () => {
     `${req}("node:https")`, `${req}("child_process")`, `${req}("some-broker-client")`, `${req}(name)`, `const r = ${req};`, `${req}(\`node:\${x}\`)`, `process.get` + `BuiltinModule("net")`,
     `${imp} b from "saxo-client"`, `${imp} {\n  a\n}\nfrom "saxo-client"`, `${imp} "saxo-client"`, `await ${imp}("x")`, `exp` + `ort * from "saxo-client"`])
     assert.ok(find(bad).length, bad);
-  assert.ok(find(`<scr` + `ipt src="//example.com/x.js"></script>`, "page.html").length);
+  for (const bad of [`<scr` + `ipt src="//example.com/x.js"></script>`, `<im` + `g src="https://example.com/x.png">`, `a { background: ur` + `l(https://example.com/x.png) }`]) assert.ok(find(bad, "page.html").length, bad);
+  assert.ok(find(`${req}("../node_` + `modules/x")`).length);
   for (const bad of ["MetaTrader5", "saxo_openapi", "os, requests", "math, urllib3 as u", "requests"]) assert.ok(find(`${imp} ${bad}`, "x.py").length, bad);
   assert.ok(find(`from ib_insync ${imp} IB`, "x.py").length);
   assert.ok(find(`x = 1; ${imp} requests`, "x.py").length);
@@ -28,7 +29,7 @@ test("ordinary code passes", () => {
   const imp = "imp" + "ort";
   assert.deepEqual(find(`const a = "https://gateway.saxobank.com/sim/openapi/ref/v1/instruments";`), []);
   assert.deepEqual(find(`const fs = require("node:fs"), m = require("../engine/market.js");\nif (require.main === module) run();`), []);
-  assert.deepEqual(find(`from AlgorithmImports ${imp} *\nfrom datetime ${imp} datetime, timedelta\n${imp} numpy as np`, "x.py"), []);
+  assert.deepEqual(find(`from datetime ${imp} datetime, timedelta\nfrom fund.signals ${imp} trend\n${imp} json`, "scripts/x.py"), []);
   assert.deepEqual(find("The password: only the owner types it. No key or token is stored.", "docs/x.md"), []);
 });
 
@@ -38,6 +39,23 @@ test("the download script may read its own sources and nothing else", () => {
   assert.equal(find(`${f}("https://example.com/x")`, file).length, 1);
   assert.equal(find(`${f}("https://query1.finance.yahoo.com.example.com/x")`, file).length, 1);
   assert.equal(find(`${f}("https://query1.finance.yahoo.com/x", { met` + `hod: verb })`, file).length, 1);
+});
+
+test("Python code cannot reach a broker or the internet, hide code or hold a key", () => {
+  const imp = "imp" + "ort", ok = `from AlgorithmImports ${imp} *\nclass A(QCAlgorithm):\n    def initialize(self):\n        if self.live_mode:\n            raise Exception("x")\n`;
+  for (const folder of ["fund", "scripts", "test", "quantconnect"]) for (const bad of [`${imp} requests`, `${imp} socket`, `${imp} subprocess`, `${imp} os`, `${imp} importlib`, `if x: ${imp} ib_insync`, `from urllib.request ${imp} urlopen`,
+    "self.down" + "load(x)", "self.not" + "ify.web(x, y)", "Remote" + "File", "pd.read_" + "csv(x)", `a = "https:` + `//example.com"`, "ex" + "ec(text)", "x = comp" + "ile(text, a, b)", "__buil" + "tins__",
+    `a = "https://gateway.saxobank` + `.com/openapi/"`, "place_" + "order(x)", "self.set_brokerage" + "_model(x)", `api_k` + `ey = "abcd1234efgh"`, "SAXO_TOK" + "EN = 'abcdefghij'"])
+    assert.ok(checkFiles([{ path: `${folder}/x.py`, text: folder === "quantconnect" ? ok + bad : bad }]).length, `${folder}: ${bad}`);
+  // Simulated orders pass in quantconnect/ only, and only when the file refuses to run live.
+  for (const order of ["market_on_close_order", "set_holdings", "liquidate", "limit_order", "MarketOrder", "buy"]) {
+    const call = `        self.${order}(a, 1)`;
+    assert.deepEqual(find(ok + call, "quantconnect/x.py"), []);
+    assert.ok(find(ok.replace("raise", "pass #") + call, "quantconnect/x.py").length, order);
+    for (const file of ["fund/x.py", "scripts/x.py", "test/x.py"]) assert.ok(find(call, file).length, `${file}: ${order}`);
+  }
+  for (const file of ["fund/x.py", "scripts/x.py", "x.py"]) assert.ok(find(ok, file).length, file);
+  for (const bad of [`${imp} json`, `from pathlib ${imp} Path`, `x = open("a")`]) assert.ok(find(bad, "fund/x.py").length, bad);
 });
 
 test("keys are found in any file, and the report does not repeat them", () => {
@@ -57,6 +75,7 @@ test("agents get no outside tools", () => {
   for (const bad of ["tools: Read, mcp_" + "_broker__buy", "tools: *", "model: inherit"]) assert.ok(find(agent(bad), file).length, bad);
   assert.ok(find("{}", ".mcp.json").length && find("{}", ".vscode/mcp.json").length);
   assert.ok(find(`{ "mcpSer` + `vers": {} }`, ".claude/settings.json").length);
+  assert.ok(find(`{ "hoo` + `ks": {} }`, ".claude/settings.json").length);
 });
 
 test("outside packages, unreadable files and workflow steps that are not on the list are found", () => {
@@ -70,5 +89,6 @@ test("GitHub runs every test on every pull request", () => {
   const yml = fs.readFileSync(path.join(root, ".github/workflows/test.yml"), "utf8");
   assert.match(yml, /^on:\n  pull_request:\n/m);
   assert.match(yml, /^      - run: node --test$/m);
+  assert.match(yml, /^      - run: python3 -m unittest discover test$/m);
   assert.doesNotMatch(yml, /continue-on-error|^\s+if:/m);
 });

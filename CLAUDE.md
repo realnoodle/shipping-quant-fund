@@ -4,15 +4,19 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 ## Commands
 
-- Test: `node --test`
-- One file: `node --test test/calendar.test.js`
+- Test both languages: `node --test` and `python3 -m unittest discover test`
+- One file: `node --test test/calendar.test.js` or `python3 -m unittest discover test -p test_strategy.py`
 - Order code, internet use and keys: `node scripts/check-code.js` (also runs as a test). A new data source or module goes on its lists.
 
 ## Code
 
-- Plain JavaScript, no build step, no dependencies. Files must work both in Node (`module.exports`) and as a plain `<script>`.
-- `engine/` holds calculations only: no DOM, no fetch, no global state. Pages import from it.
-- `options-lab/` is the options screen and its pricing code. Reuse `bsm`, `impliedVol`, `cdf` and `analyse` from `options-lab/options-engine.js`; do not write another Black-Scholes.
+- Strategy, risk and paper trading code is Python 3.11, the version QuantConnect uses, with the standard library only. Pages, the macro board and the download stay in JavaScript.
+- `fund/` holds calculations only: no files, no internet, no QuantConnect. `signals.py` says what to hold, `portfolio.py` turns that into orders, `paper.py` keeps the paper account. Add a signal as a function in `signals.py`, and it runs in both places.
+- `quantconnect/main.py` runs those same signals there. Only this folder may load QuantConnect or use its order calls, and its files must refuse live mode. Never put a rule there that `fund/` does not have.
+- Python tests are `test/test_*.py`. A test shows that a signal gives the same trades in `fund/paper.py` and in `quantconnect/main.py`.
+- JavaScript is plain, with no build step and no dependencies. Files must work both in Node (`module.exports`) and as a plain `<script>`.
+- `engine/` holds the JavaScript calculations only: no DOM, no fetch, no global state. Pages import from it. `engine/calendar.js` stays for idea 1; new code uses `fund/expiry.py`.
+- `options-lab/` is the options screen and its pricing code. Reuse `bsm`, `impliedVol`, `cdf` and `analyse` from `options-lab/options-engine.js`; do not write another Black-Scholes. The one exception is a Python version when the paper account first values an option, and it must pass the same test numbers.
 - Rates and volatilities are decimals (0.05), time is in years, theta is per calendar day, vega and rho are per percentage point.
 - Random simulations take a seed so that results repeat.
 

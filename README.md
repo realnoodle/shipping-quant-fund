@@ -153,10 +153,12 @@ What protects a real broker account:
 | Guardrail | How | Where |
 |---|---|---|
 | Saxo simulation only | Any other address is refused. Nothing in the project calls Saxo yet | `engine/saxo-address.js` |
-| No code that can place an order | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. Code may load only a short list of named modules, and agents get no outside tools | `scripts/check-code.js` |
+| No code that can place an order | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. Code may load only a short list of named modules, and agents get no outside tools. Pages load their fonts from Google | `scripts/check-code.js` |
 | No keys | The same check looks for keys, passwords and tokens | `scripts/check-code.js` |
 
 The check is one of the tests, so it runs on every pull request. To run it alone: `node scripts/check-code.js`. The paper account has no guardrails in code for now, by the owner's choice. Its trading rules and loss limits are issue 12.
+
+Python code is held to the same check, with one difference. Strategies for QuantConnect contain order calls, which are simulated in a backtest. They are allowed only in `quantconnect/`, and only in a file that stops at once if someone starts it live. `fund/`, where the decisions are made, may not use the internet, open files or load QuantConnect.
 
 What they cannot stop:
 
@@ -233,11 +235,26 @@ The share strategies come in this order:
 
 ## Running it
 
-Node 22 or later, nothing to install:
+Node 22 and Python 3.11 or later, nothing to install:
 
 ```
 node --test
+python3 -m unittest discover test
 node scripts/download.js
 ```
 
-The second command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists missing days, repeated days, weekend rows, frozen prices and old figures. It ends with an error code if it finds a problem that is not on the short list of accepted gaps in `engine/universe.js`. Then `node scripts/build-board.js` measures how each force moves each segment and writes the macro board, one page with everything in it, to `data/raw/macro-board.html`. Open that file in a browser. Do not publish it, because it shows Yahoo Finance prices. The rules it follows are at the top of `engine/macro.js`. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
+The last command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists missing days, repeated days, weekend rows, frozen prices and old figures. It ends with an error code if it finds a problem that is not on the short list of accepted gaps in `engine/universe.js`. Then `node scripts/build-board.js` measures how each force moves each segment and writes the macro board, one page with everything in it, to `data/raw/macro-board.html`. Open that file in a browser. Do not publish it, because it shows Yahoo Finance prices. The rules it follows are at the top of `engine/macro.js`. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
+
+### Strategies
+
+Strategies and paper trading are written in Python, in three separate parts, so that the same signal runs on QuantConnect and in our own paper account:
+
+| Part | File | Job |
+|---|---|---|
+| Signal | `fund/signals.py` | Looks at past prices and says which shares to hold |
+| Portfolio | `fund/portfolio.py` | Turns that into whole shares to buy or sell |
+| Execution | `fund/paper.py` here, `quantconnect/main.py` there | Decides on the monthly expiry day and trades at the next day's close |
+
+`python3 -m scripts.replay` runs every signal on the downloaded prices through the paper account. It checks the code and is no new evidence for a rule.
+
+To run a signal on QuantConnect, make a Python project there, add a folder `fund` with the files from `fund/`, and paste `quantconnect/main.py` into `main.py`. This has not been run there yet. The code has been checked against QuantConnect's published list of functions and against a small imitation of it in the tests.

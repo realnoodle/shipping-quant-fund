@@ -1,4 +1,4 @@
-// Monthly option expiries: the third Friday, or the last trading day before it when that is a holiday.
+// Monthly option expiries: the third Friday, or the last trading day before it when that is a holiday. Python code uses fund/expiry.py; this one stays for idea 1.
 function thirdFriday(year, month) { // month is 1 to 12
   const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   return new Date(Date.UTC(year, month - 1, 15 + (5 - first + 7) % 7)).toISOString().slice(0, 10);
