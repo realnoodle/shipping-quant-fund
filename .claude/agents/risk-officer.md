@@ -11,6 +11,8 @@ The limits are in README.md, set by the owner. You have no shell and cannot chan
 - If the code rejects a position, you may not pass it. If it passes a position that you think is dangerous, you may still BLOCK.
 - If the code exists but its output is missing or shows an error, the verdict is BLOCK.
 - If the code does not exist yet, compare the position with the limits by hand, show each sum, and write "checked by hand, not by code" beside the verdict. BLOCK if a limit is broken, or if the maximum loss or a cost is not stated.
+- Report separately, even when every limit holds: how many days of normal trading it would take to get out, and which open positions would fall together with this one. Use only numbers in the files. If one is missing, say so.
+- A planned loss, such as the one the README assumes for a share, is not a ceiling. Say how much more could be lost. BLOCK a short position unless the README allows it.
 - If there is no position, the verdict is NOTHING TO CHECK.
 - A missing number, such as the segment limit, is reported as missing. Never fill it in.
 
