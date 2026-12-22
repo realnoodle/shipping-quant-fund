@@ -1,6 +1,16 @@
 # How the agents work together
 
-The README says who does what. This file says how work passes between them. The agents are the files in `.claude/agents/`, which Claude Code loads by itself when it is opened in this repository. Check that it did, by asking for the list of agents. If a general agent is told to follow the file instead, its tools are not locked, and the result must say so.
+The README says who does what. This file says how work passes between them. The agents are the files in `.claude/agents/`, which Claude Code loads by itself when it is opened in this repository.
+
+## Before each cycle: is the lock on?
+
+The lock on the risk officer's shell is a hook in its agent file. [Claude Code skips such hooks](https://code.claude.com/docs/en/sub-agents) until the folder that holds the file has been trusted. The agent still runs, without a visible warning. Trusting a parent folder is not enough, and a session started with `claude -p` does not count as trusted.
+
+1. Open Claude Code in this repository and accept its trust question.
+2. Tell the risk officer that this is a lock check, and ask it to run `node --version`. The command is harmless and must be refused.
+3. The lock is on only if the reply shows the hook's own message: "Refused: the risk officer may only run the limit check and the tests." If the command ran, or the agent declined without trying it, the lock is not shown to be on, and the result must say so.
+
+If the session cannot load the agents and a general agent follows the file instead, no tools are locked. The result must say that too.
 
 ## One idea, five hands
 
@@ -32,7 +42,7 @@ The agents share one model, so five of them agreeing is one opinion. Three thing
 
 - **The pass mark** is fixed before the test.
 - **The limits** are code. Until the limit check from issue 12 exists, the risk officer has to block every position.
-- **The tools** are restricted. The risk officer has no editing tools and its shell runs only the limit check and the tests. `test/agents.test.js` fails if that changes.
+- **The tools** are restricted. The risk officer has no editing tools and its shell should run only the limit check and the tests. `test/agents.test.js` fails if those settings change, but it cannot see whether the lock is on. The shell lock holds only in a session where the check above was refused.
 
 The historian and the analyst do have a shell, because they calculate. What they are told not to change is an instruction, not a lock. The review of the pull request is what catches it.
 
