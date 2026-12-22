@@ -18,3 +18,5 @@ This was the first run of the agents, for the expiry of 18 December 2026.
 - **The risk check was done twice.** The session started it before the historian's file had been saved. The risk officer noticed, and the first round is kept as `4-risk-round-1.md`.
 - **The limit check could not run,** because issue 12 is not built.
 - The rule was posted on issue 6 at 22:08 UTC on 22 December 2026, before the first run.
+
+**Changed after the trial, 22 December 2026:** the risk officer no longer has a shell, so the lock on it was removed too. In a later session the other four agents loaded and the risk officer did not. The likely cause is that lock, but this was not confirmed.
