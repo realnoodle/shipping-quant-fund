@@ -138,7 +138,7 @@
   {
    "m": 3,
    "title": "Run the share basket on paper",
-   "body": "The basket claims no edge. It is what every other idea has to beat. This is a working rule that the owner has not reviewed.\n\n- [ ] Tankers: FRO, DHT, INSW, STNG. Dry bulk: SBLK, GNK, SB, PANL. These were the most traded by average dollar volume over the 30 days to 22 December 2026\n- [ ] 12,500 NOK each, 100,000 NOK in all, in whole shares\n- [ ] A 30% fall is the planned loss, so the basket uses 30,000 of the 37,500 NOK limit\n- [ ] Review monthly on the expiry date. Write down the rule for rebalancing before the first purchase\n- [ ] Record fees, the gap between bid and ask, currency exchange and dividends"
+   "body": "The basket claims no edge. It is what every other idea has to beat. This is a working rule that the owner has not reviewed.\n\n- [ ] Tankers: FRO, DHT, INSW, STNG. Dry bulk: SBLK, GNK, SB, PANL. These were the most traded by average dollar volume over the 30 days to 22 December 2026\n- [ ] 12,500 NOK each, 100,000 NOK in all, in whole shares\n- [ ] A 30% fall is the planned loss, so the basket uses 30,000 of the 37,500 NOK limit\n- [ ] Review monthly on the expiry date. Write down the rule for rebalancing before the first purchase. The code brings each position back to its full amount every month, which is only a working choice so far\n- [ ] Record fees, the gap between bid and ask, currency exchange and dividends"
   },
   {
    "m": 3,
@@ -153,7 +153,7 @@
   {
    "m": 3,
    "title": "Python foundation",
-   "body": "Strategy, risk and paper trading code moves to Python, so that the same signal file runs on QuantConnect and in our paper account. Pages and the macro board stay in JavaScript.\n\n- [ ] Rewrite `engine/calendar.js`, `engine/checks.js` and the company list, with their tests\n- [ ] One source for the company list, used or tested by both languages\n- [ ] Signal files are plain functions: no internet, no files, no QuantConnect imports\n- [ ] The GitHub test run includes the Python tests\n- [ ] The safety check covers Python. Tests show that it refuses made-up order code, internet use and keys\n- [ ] Port the option pricer when the paper account first values an option. Both versions pass the same test numbers"
+   "body": "Strategy, risk and paper trading code moves to Python, so that the same signal file runs on QuantConnect and in our paper account. Pages and the macro board stay in JavaScript.\n\n- [ ] Rewrite `engine/calendar.js` and the company list, with their tests. `engine/checks.js` stays in JavaScript, because the download already runs it on every price that Python reads\n- [ ] One source for the company list, used or tested by both languages\n- [ ] Signal files are plain functions: no internet, no files, no QuantConnect imports\n- [ ] The GitHub test run includes the Python tests\n- [ ] The safety check covers Python. Tests show that it refuses made-up order code, internet use and keys\n- [ ] Port the option pricer when the paper account first values an option. Both versions pass the same test numbers"
   }
  ]
 }
