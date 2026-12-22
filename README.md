@@ -187,7 +187,8 @@ QuantConnect is a place to run a study. It is not the fund's engine, and it is n
 | Role | Job | Cannot |
 |---|---|---|
 | Shipping and macro researcher | Keeps the macro map current and proposes at most three ideas a month | Propose without saying what would prove the idea wrong |
-| Options and quant analyst | Turns an idea into a position: price, maximum loss, chance of profit, cost | Change the idea |
+| Quant developer | Turns a written rule into tested Python for QuantConnect and our own paper trading | Change or judge the idea |
+| Options and quant analyst | Runs the test, judges the result, and turns an idea into a position: price, maximum loss, chance of profit, cost | Change the idea |
 | Historian | Argues the best case against each idea, using past data | Approve anything |
 | Risk officer (CRO) | Checks the limits and can block a trade | Loosen a limit |
 | Investment chief (CIO) | Picks one idea, or none, and writes down why | Override a block |
@@ -196,7 +197,7 @@ QuantConnect is a place to run a study. It is not the fund's engine, and it is n
 
 The agents are similar models and can share the same blind spots. The limits therefore come from the owner and will be enforced by code (issue 12). Until that is built, the risk officer checks them by hand and says so.
 
-The five fund roles are set up as agents in `.claude/agents/`. How work passes between them is in [docs/agents.md](docs/agents.md).
+The six fund roles are set up as agents in `.claude/agents/`. How work passes between them is in [docs/agents.md](docs/agents.md).
 
 **The monthly cycle:** research three weeks before expiry, position design two weeks before, the historian one week before, the risk check two days before, the decision on expiry day, and last month's result recorded the day after.
 
