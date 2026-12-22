@@ -25,6 +25,6 @@ test("the board has every force, segment and strait, and each split adds up", ()
 test("prices after the newest US trading day do not change the board", () => {
   const a = madeUp(), later = madeUp();
   later.prices.FRO.push(["2030-01-01", 1, 1]); later.prices["^VIX"].push(["2030-01-01", 99, 99]);
-  const same = b => JSON.stringify([b.segments, b.history, b.forces.map(f => [f.change, f.rank])]);
+  const same = b => JSON.stringify([b.segments, b.history, b.forces]);
   assert.equal(same(buildBoard(later)), same(buildBoard(a)));
 });

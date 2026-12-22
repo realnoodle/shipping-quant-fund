@@ -28,6 +28,8 @@ test("unusual ranks the size of a change against earlier ones only", () => {
   const u = unusual([100, 101, 100, 102, 100, 90], 1);
   near(u.change, -0.1); assert.equal(u.rank, 1); assert.equal(u.days, 4);
   assert.equal(unusual([1, 2, 4, 4.5], 1).rank, 0);
+  const none = unusual([1, 2, 4, NaN], 1);
+  assert.ok(Number.isNaN(none.change) && Number.isNaN(none.rank));
 });
 
 test("regression matches the closed formula for one driver, and recovers known numbers for two", () => {
