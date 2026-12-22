@@ -13,7 +13,7 @@ Each idea gets a folder, `ideas/<number>-<name>/`. Every step is a file, and eac
 | Step | Agent | File | Goes on when |
 |---|---|---|---|
 | 1 | `shipping-researcher` | `1-idea.md` | The rule has a pass mark and is posted on the issue before any test |
-| 2a | `quant-developer` | `2-code.md`, the code and its tests | Every sentence of the rule has code and a test on made-up prices |
+| 2a | `quant-developer` | `2-code.md`. The code and tests go where `CLAUDE.md` says | Every sentence of the rule has code and a test on made-up prices |
 | 2b | `options-quant` | `2-result.md` | The rule was run exactly as written |
 | 3 | `historian` | `3-objections.md` | The main number has been worked out a second time |
 | 4 | `risk-officer` | `4-risk.md` | The position is inside the limits, or there is no position |
