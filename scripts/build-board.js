@@ -1,7 +1,7 @@
-// Turns data/raw/ into the figures for the macro board, data/raw/board.js, and into data/raw/macro-board.html once
-// macro-board/index.html exists. Both stay out of git. Run after scripts/download.js: node scripts/build-board.js
+// Turns data/raw/ into the figures for the macro board, data/raw/board.js, and into data/raw/macro-board.html,
+// the page with the figures inside it. Both stay out of git. Run after scripts/download.js: node scripts/build-board.js
 const fs = require("node:fs"), path = require("node:path");
-const { SEGMENTS, FORCES, STRAITS, SHORTS } = require("../engine/universe.js");
+const { SEGMENTS, FORCES, STRAITS, SHORTS, ORDERS } = require("../engine/universe.js");
 const M = require("../engine/macro.js");
 const ROOT = path.join(__dirname, ".."), RAW = path.join(ROOT, "data/raw");
 
@@ -15,7 +15,7 @@ function buildBoard({ prices, ships, shorts, downloaded }) {
   const weeks = Object.fromEntries(FORCES.map(f => [f.id, M.weekly(daily[f.id], f.diff)]));
 
   const forces = FORCES.map(f => {
-    const u = M.unusual(daily[f.id], M.WEEK * M.MONTH, 1260, f.diff), last = prices[f.id].at(-1);
+    const u = M.unusual(daily[f.id], M.WEEK * M.MONTH, 1260, f.diff), last = prices[f.id].findLast(r => r[0] <= day);
     return { ...f, level: round(last[1], 2), date: last[0], change: round(u.change), rank: round(u.rank, 3), days: u.days };
   });
 
@@ -54,7 +54,7 @@ function buildBoard({ prices, ships, shorts, downloaded }) {
     return { name, now: at(day), before: at(monthAgo), date: events.at(-1)?.[0] ?? null };
   }).sort((a, b) => b.now - a.now);
 
-  return { day, monthAgo, downloaded: downloaded.today, problems: downloaded.problems, forces, segments, history, straits, shorts: against };
+  return { day, monthAgo, downloaded: downloaded.today, problems: downloaded.problems, forces, segments, history, straits, shorts: against, orders: ORDERS };
 }
 
 if (require.main === module) {
@@ -63,11 +63,9 @@ if (require.main === module) {
   const js = `const BOARD = ${JSON.stringify(board).replace(/</g, "\\u003c")};\n`;
   fs.writeFileSync(path.join(RAW, "board.js"), js);
   const tag = '<script src="../data/raw/board.js"></script>', page = path.join(ROOT, "macro-board/index.html");
-  if (fs.existsSync(page)) {
-    const html = fs.readFileSync(page, "utf8");
-    if (!html.includes(tag)) throw new Error("macro-board/index.html no longer loads board.js the expected way");
-    fs.writeFileSync(path.join(RAW, "macro-board.html"), html.replace(tag, () => `<script>${js}</script>`));
-  }
+  const html = fs.readFileSync(page, "utf8");
+  if (!html.includes(tag)) throw new Error("macro-board/index.html no longer loads board.js the expected way");
+  fs.writeFileSync(path.join(RAW, "macro-board.html"), html.replace(tag, () => `<script>${js}</script>`));
   console.log(`Board for ${board.day}, month measured from ${board.monthAgo}.`);
 }
 module.exports = { buildBoard };

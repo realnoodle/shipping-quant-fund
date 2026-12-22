@@ -42,7 +42,7 @@ function unusual(values, span = WEEK * MONTH, look = 1260, diff = false) {
   const change = t => (diff ? values[t] - values[t - span] : values[t] / values[t - span] - 1), end = values.length - 1, past = [];
   for (let t = Math.max(span, end - look); t < end; t++) if (Number.isFinite(change(t))) past.push(Math.abs(change(t)));
   const now = change(end);
-  return { change: now, rank: past.length ? past.filter(x => x < Math.abs(now)).length / past.length : NaN, days: past.length };
+  return { change: now, rank: past.length && Number.isFinite(now) ? past.filter(x => x < Math.abs(now)).length / past.length : NaN, days: past.length };
 }
 
 function invert(m) {
