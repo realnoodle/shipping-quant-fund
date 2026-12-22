@@ -12,7 +12,7 @@
   {
    "m": 1,
    "title": "Guardrails: make real orders impossible",
-   "body": "Comes before any code that talks to a broker.\n\n- [ ] Paper trades only go to a log, from a pretend account of 100,000 NOK\n- [ ] Only Saxo's simulation address is accepted, and the live address is refused\n- [ ] Test: a live order, a loan, a naked call and an uncovered short are each refused\n- [ ] If a sold option is exercised, the owner is told the same day and no agent acts on it\n- [ ] Automatic check that fails if live-order code or a key is added\n- [ ] The checks run on every pull request"
+   "body": "Comes before any code that talks to a broker. The owner narrowed this on 22 December 2026 to what protects a real broker account: the paper account needs no guardrails for now. Its trading rules and limits stay in the issue \"Enforce the trading rules in code\".\n\n- [ ] Only Saxo's simulation address is accepted, and the live address is refused\n- [ ] Automatic check that fails if live-order code or a key is added\n- [ ] Test: code that could reach a broker, a live address, and a key are each found\n- [ ] The checks run on every pull request"
   },
   {
    "m": 1,

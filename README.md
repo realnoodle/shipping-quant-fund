@@ -118,7 +118,24 @@ No agent or script may trade, borrow or lend with real money.
 - No keys, passwords or tokens for a live account are stored anywhere in the project.
 - The owner signs in personally and types the password personally.
 - No borrowing, no lending of shares, no uncovered short sales, on paper either.
-- Planned, not built yet (issue 1): an automatic test that fails if code for live orders is added. Until then, only review guards against it. The technical reviewer does not merge a change that weakens a guardrail without the owner's written approval.
+- The technical reviewer does not merge a change that weakens a guardrail without the owner's written approval.
+
+What protects a real broker account:
+
+| Guardrail | How | Where |
+|---|---|---|
+| Saxo simulation only | Any other address is refused. Nothing in the project calls Saxo yet | `engine/saxo-address.js` |
+| No code that can place an order | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. Code may load only a short list of named modules, and agents get no outside tools | `scripts/check-code.js` |
+| No keys | The same check looks for keys, passwords and tokens | `scripts/check-code.js` |
+
+The check is one of the tests, so it runs on every pull request. To run it alone: `node scripts/check-code.js`. The paper account has no guardrails in code for now, by the owner's choice. Its trading rules and loss limits are issue 12.
+
+What they cannot stop:
+
+- **Code written to hide what it does.** The check looks for known patterns in text. It catches mistakes and plain attempts, not disguise.
+- **A change to the guardrails themselves.** They are files in this repository. The review of each pull request protects them.
+- **Anything done outside this code**, such as an agent using a browser or another program that is signed in to a broker. The protection there is that no agent is given a login.
+- **A key in an unusual form.** The check knows common formats and names. GitHub keeps whatever is pushed, so a leaked key must be cancelled, not just deleted.
 
 ## Option prices
 
