@@ -6,6 +6,7 @@ const dir = path.join(__dirname, "../.claude/agents");
 const tools = {
   "shipping-researcher": "Read, Grep, Glob, WebSearch, WebFetch, Write",
   "options-quant": "Read, Grep, Glob, Write, Edit, Bash",
+  "quant-developer": "Read, Grep, Glob, Write, Edit, Bash",
   "historian": "Read, Grep, Glob, Bash, WebSearch, WebFetch",
   "risk-officer": "Read, Grep, Glob",
   "investment-chief": "Read, Grep, Glob"
