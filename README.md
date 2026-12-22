@@ -170,7 +170,9 @@ The agents are similar models and can share the same blind spots. The limits are
 - Backtests use companies that still exist, which makes results look better than they were.
 - BWET has existed only since May 2023. Little can be proven about tankers with it.
 - PortWatch misses ships that switch off their tracking. Recorded tankers through Hormuz fell from 44 a day in February 2026 to about 1 in March.
-- Yahoo Finance access is unofficial and can stop working.
+- Yahoo Finance access is unofficial and can stop working. Its prices are for personal use and are not passed on here.
+- Ship counts are from IMF PortWatch. The IMF's terms allow copying and sharing with credit, and ask for permission before commercial use. They also ask people not to bulk-download by script, so the script reads [DataHub's copy](https://github.com/datasets/shipping-chokepoints) instead. That copy is a snapshot, last taken on 19 December 2026, so it can fall behind. We read the terms as DataHub quotes them, not on the IMF's own page.
+- Short positions come from Finanstilsynet's public register, which publishes positions of 0.5% or more. We found no reuse terms for it, so the data is downloaded but not republished in bulk. Frontline is not in the register.
 - This repository holds code and results, not third-party price data. Scripts download the data to each person's own computer. The figures above were worked out from downloaded data that is not included, so the tests here do not reproduce them. The tests use made-up numbers.
 
 ## Running it
@@ -179,4 +181,7 @@ Node 22 or later, nothing to install:
 
 ```
 node --test
+node scripts/download.js
 ```
+
+The second command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists any gaps, repeated days or old figures. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
