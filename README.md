@@ -166,7 +166,7 @@ QuantConnect is a place to run a study. It is not the fund's engine, and it is n
 | Technical reviewer | Reviews, tests and merges code | Decide on trades |
 | Owner | Sets the limits and the direction, and is the only one who can place a real order | |
 
-The agents are similar models and can share the same blind spots. The limits are therefore code, not opinions.
+The agents are similar models and can share the same blind spots. The limits therefore come from the owner and will be enforced by code (issue 12). Until that is built, the risk officer checks them by hand and says so.
 
 The five fund roles are set up as agents in `.claude/agents/`. How work passes between them is in [docs/agents.md](docs/agents.md).
 

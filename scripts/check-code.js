@@ -6,7 +6,7 @@ const fs = require("node:fs"), path = require("node:path");
 // The only files that may use the internet, and the addresses each may name.
 const MAY_DOWNLOAD = { "scripts/download.js": ["query1.finance.yahoo.com", "raw.githubusercontent.com", "ssr.finanstilsynet.no"] };
 // Tests that start another program, always one of our own scripts.
-const MAY_START_PROGRAMS = ["test/agents.test.js"];
+const MAY_START_PROGRAMS = [];
 
 // Some patterns write a letter as [X], so that this file does not match itself.
 const CODE = /(\.(js|html|py|json|ya?ml|svg)$|^\.claude\/)/, KNOWN = /(\.(js|html|py|json|ya?ml|svg|css|md|txt|csv|jsonl|png|jpg)|(^|\/)(LICENSE|\.gitignore))$/;
