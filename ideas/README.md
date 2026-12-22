@@ -13,6 +13,8 @@ Ideas 2 to 4 did not go through the agents and have no folder. Their rules were 
 
 The README of the repository describes four earlier checks (freight, oil, last month's winners, last year's winners). None predicted next month's shares, and they were not numbered. Counting them, at least eight things have been tried on largely the same data.
 
+**Tries so far: 8 on share prices, 0 on option prices.** The next share idea is therefore number 9 and needs t = 2.77. How tries are counted is in [docs/agents.md](../docs/agents.md#the-pass-mark). The mark was 2.0 when ideas 1 to 4 ran. The second run of ideas 2 to 4, without GOGL and EGLE, corrected wrong prices and is not counted again.
+
 Source of the figures: Yahoo Finance daily prices, up to 18 December 2026 for idea 1 and 22 December 2026 for ideas 2 to 4.
 
 ## About the trial with idea 1

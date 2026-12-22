@@ -27,7 +27,7 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 - Include trading costs. State the assumption beside the number.
 - Report the number of trades or months behind every average.
 - Compare with the simple alternative: the same trade every month, or simply holding the same shares.
-- Keep a count of every idea tried, and report it with the results.
+- Keep a count of every idea tried, and report it with the results. The pass mark rises with that count: see "The pass mark" in docs/agents.md. Write the count and the mark down before the run.
 - Report poor results as plainly as good ones.
 
 ## Trading rules

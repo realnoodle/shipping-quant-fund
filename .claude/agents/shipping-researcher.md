@@ -28,7 +28,7 @@ Fees, the gap between bid and ask, and the lowest daily volume you would trade.
 ## Compared with
 The simple alternative.
 ## What would prove it wrong
-One main number with a pass mark, set now. Anything else is background. Name the period that is kept aside for a final check, or say why there is none. Estimate how many trades the rule will give and how large the effect must be to pass. If only a very large effect could pass, say so here.
+One main number with a pass mark, set now by the rule in docs/agents.md. State the number of tries, k, that it is based on. Anything else is background. Name the period that is kept aside for a final check, or say why there is none. Estimate how many trades the rule will give and how large the effect must be to pass. If only a very large effect could pass, say so here.
 ## What I already knew
 ## Ideas tried so far
 The count, including this one.
