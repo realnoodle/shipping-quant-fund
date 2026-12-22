@@ -54,6 +54,27 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 
 "Monthly expiry" is our review date, not the length of the contract. Twelve expiries means one year of paper trading.
 
+### Paper account and limits
+
+The account is 100,000 NOK of pretend money. The owner set these limits:
+
+| Limit | Share of the starting account | Amount |
+|---|---|---|
+| Maximum loss per position | 3% | 3,000 NOK |
+| Maximum loss across all open positions | 15% | 15,000 NOK |
+| Stop and review when the account has fallen | 25% | at 75,000 NOK |
+
+A limit per segment, such as tankers or dry bulk, is also needed. Its number is still open.
+
+How the limits are applied. These are working rules that the owner has not reviewed:
+
+- The 3,000 NOK counts the price paid at the ask, minus the bid received, plus the fees to open and close. A trade that does not fit is skipped, never rounded up.
+- Early exercise of a sold call can add a dividend on top of that amount. This is why the check before each ex-dividend date matters.
+- Fees are assumed to be $2 per contract each way, or $8 for a spread opened and closed. Saxo Norway's price page shows USD 2.00 at its entry tier but does not state the unit, so "per contract" is an assumption.
+- A trade is skipped if its estimated total cost is more than a third of the spread's middle price, halfway between bid and ask. Total cost is the gap between bid and ask on both options plus all fees. This cut-off is a judgement.
+
+At this size, trading costs are the main obstacle. If the gap between bid and ask is $0.15 to $0.30 per option, they come to 19 to 34% of the middle price for a spread of about $200, such as Frontline $50/$55. Cheaper spreads cost relatively more: 28 to 51% at about $134. More expensive ones cost less: 11 to 19% at about $354. The real gaps are not known yet, so every paper trade records them. The $50/$60 Frontline spread in the table below costs more than 3,000 NOK for one contract at about 9.9 NOK to the dollar, so the account needs narrower spreads or cheaper shares.
+
 ### Three, six or nine months?
 
 Modelled for Frontline at $50.38 on 22 December 2026, with 55% volatility, a 4.33% interest rate and no dividends. One contract, held for one month:
@@ -97,6 +118,8 @@ Four sources for three jobs. This is based on their documentation, except where 
 | Massive, free plan (unconfirmed) | Alternative to ThetaData | Two years of daily US option prices, without bid and ask | We could not confirm this plan on its pricing page. Same personal-use limits expected |
 | Saxo | Checking a few prices by hand | Current bid and ask in SaxoTrader | No automated access for now |
 
+QuantConnect runs the tests on past prices and draws their charts. The fund desk shows paper trades only.
+
 The first step is a short check that QuantConnect has Frontline and its expired contracts. Its standard settings also miss early exercise before dividend dates, so the study needs its own rule for that.
 
 QuantConnect is a place to run a study. It is not the fund's engine, and it is not connected to a broker.
@@ -125,7 +148,7 @@ The agents are similar models and can share the same blind spots. The limits are
 | 2. Shipping research | Each idea has been tested on past data, with costs, and is either kept or dropped |
 | 3. Frontline options | We know from real prices whether its options have been cheap or expensive, and what a six-month spread would have returned |
 | 4. Risk | Limits are enforced by code, and the book has loss estimates and crisis tests |
-| 5. Fund desk and agents | The monthly cycle runs from idea to recorded decision |
+| 5. Fund desk and agents | The monthly cycle runs from idea to recorded decision, and one page shows the paper trades |
 | 6. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares. One year tests discipline and cost estimates, not profit |
 | 7. Later | Swaps, structured products, counterparty risk, and other sectors |
 
