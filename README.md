@@ -120,27 +120,22 @@ No agent or script may trade, borrow or lend with real money.
 - No borrowing, no lending of shares, no uncovered short sales, on paper either.
 - The technical reviewer does not merge a change that weakens a guardrail without the owner's written approval.
 
-What the code enforces:
+What protects a real broker account:
 
 | Guardrail | How | Where |
 |---|---|---|
-| Paper only | The log starts from 100,000 NOK of pretend money and takes paper trades, exercises of sold options and the owner's decisions. Loans, lending and deposits are refused | `engine/guardrails.js`, `scripts/paper-log.js` |
-| Nothing sold without cover | Naked calls and short sales are refused. Cover counts once, at Saxo only, and must last at least as long as the option sold | `engine/guardrails.js` |
-| No borrowed money | A trade is refused if the cash left does not cover the worst case of what was sold | `engine/guardrails.js` |
-| Exercise of a sold option | Trading in that share stops until the owner's decision is in the log, and a notice for the owner is printed | `engine/guardrails.js`, `scripts/paper-log.js` |
-| Saxo simulation only | Any other address is refused. Nothing in the project calls Saxo yet | `engine/guardrails.js` |
-| No order code, no keys | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. It runs on every pull request | `scripts/check-code.js` |
+| Saxo simulation only | Any other address is refused. Nothing in the project calls Saxo yet | `engine/saxo-address.js` |
+| No code that can place an order | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. Code may load only a short list of named modules, and agents get no outside tools | `scripts/check-code.js` |
+| No keys | The same check looks for keys, passwords and tokens | `scripts/check-code.js` |
 
-`node scripts/check-code.js` runs the file check. `node scripts/paper-log.js <log file> [entry.json]` checks a paper log and, if an entry is given, adds it. `test/guardrails.test.js` shows what an entry looks like.
+The check is one of the tests, so it runs on every pull request. To run it alone: `node scripts/check-code.js`. The paper account has no guardrails in code for now, by the owner's choice. Its trading rules and loss limits are issue 12.
 
 What they cannot stop:
 
 - **Code written to hide what it does.** The check looks for known patterns in text. It catches mistakes and plain attempts, not disguise.
 - **A change to the guardrails themselves.** They are files in this repository. The review of each pull request protects them.
 - **Anything done outside this code**, such as an agent using a browser or another program that is signed in to a broker. The protection there is that no agent is given a login.
-- **A false log entry.** A price, an exercise or an owner's decision is taken as written. An entry edited afterwards is found only if it breaks a rule.
-- **Silence.** Someone has to record an exercise and pass on the notice the same day. The code sends no messages.
-- **Losses beyond the plan.** The 3%, 15% and 25% limits are not enforced yet (issue 12). The worst case above leaves out a dividend owed after early exercise, and changes in the dollar.
+- **A key in an unusual form.** The check knows common formats and names. GitHub keeps whatever is pushed, so a leaked key must be cancelled, not just deleted.
 
 ## Option prices
 

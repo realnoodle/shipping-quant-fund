@@ -6,6 +6,7 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 - Test: `node --test`
 - One file: `node --test test/calendar.test.js`
+- Order code, internet use and keys: `node scripts/check-code.js` (also runs as a test). A new data source or module goes on its lists.
 
 ## Code
 
@@ -27,7 +28,7 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 ## Trading rules
 
-- Every position has a known maximum loss before it is opened. Code must reject naked calls and uncovered short sales.
+- Every position has a known maximum loss before it is opened: no naked calls and no uncovered short sales. Code does not enforce this on the paper account for now, by the owner's choice (22 December 2026).
 - A share position covers an option only when both are in the Saxo account.
 - Do not loosen a limit to make a trade or a test pass. The owner sets the limits.
 
