@@ -37,9 +37,10 @@ const SHORTS = { NO0010791353: "MPC Container Ships", SGXZ69436764: "BW LPG", BM
 // Ships on order as a share of the fleet, copied by hand from BIMCO's figures as reported by the linked page. No free data feed was found.
 const ORDERS = [
   { label: "Containers", share: 0.46, date: "December 2026", source: "https://container-news.com/bimco-warns-of-significant-container-shipping-oversupply-in-2027-and-2028/" },
-  { label: "Gas (LNG carriers)", share: 0.40, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
+  { label: "LNG carriers", share: 0.40, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
   { label: "Crude oil tankers", share: 0.22, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
   { label: "Fuel tankers", share: 0.19, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
+  { label: "LPG carriers", share: null },
   { label: "Dry bulk", share: null },
 ];
 if (typeof module !== "undefined") module.exports = { SEGMENTS, OSLO, STARTS, KNOWN_GAPS, FORCES, STRAITS, SHORTS, ORDERS };
