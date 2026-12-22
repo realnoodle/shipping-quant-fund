@@ -71,9 +71,9 @@ How the limits are applied. These are working rules that the owner has not revie
 - The 3,000 NOK counts the price paid at the ask, minus the bid received, plus the fees to open and close. A trade that does not fit is skipped, never rounded up.
 - Early exercise of a sold call can add a dividend on top of that amount. This is why the check before each ex-dividend date matters.
 - Fees are assumed to be $2 per contract each way, or $8 for a spread opened and closed. Saxo Norway's price page shows USD 2.00 at its entry tier but does not state the unit, so "per contract" is an assumption.
-- A trade is skipped if its estimated total cost is more than a third of its price. This cut-off is a judgement.
+- A trade is skipped if its estimated total cost is more than a third of the spread's middle price, halfway between bid and ask. Total cost is the gap between bid and ask on both options plus all fees. This cut-off is a judgement.
 
-At this size, trading costs are the main obstacle. Our model puts them at 19 to 34% of a spread's price if the gap between bid and ask is $0.15 to $0.30 per option. The real gaps are not known yet, so every paper trade records them. The $50/$60 Frontline spread in the table below costs more than 3,000 NOK for one contract at about 9.9 NOK to the dollar, so the account needs narrower spreads or cheaper shares.
+At this size, trading costs are the main obstacle. If the gap between bid and ask is $0.15 to $0.30 per option, they come to 19 to 34% of the middle price for a spread of about $200, such as Frontline $50/$55. Cheaper spreads cost relatively more: 28 to 51% at about $134. More expensive ones cost less: 11 to 19% at about $354. The real gaps are not known yet, so every paper trade records them. The $50/$60 Frontline spread in the table below costs more than 3,000 NOK for one contract at about 9.9 NOK to the dollar, so the account needs narrower spreads or cheaper shares.
 
 ### Three, six or nine months?
 
