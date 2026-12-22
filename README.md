@@ -25,7 +25,7 @@ Other sectors come later, and only if shipping goes well. Salmon is first in lin
 | Cargo | Oil, copper, iron ore, Chinese shares | Yahoo Finance |
 | Distance | Ships per day through 28 straits and canals, such as Hormuz, Suez and Panama | IMF PortWatch |
 | Freight rates | BDRY (dry bulk) and BWET (tankers), two funds that hold freight contracts | Yahoo Finance |
-| Number of ships | New orders, deliveries and scrapping | Not found yet |
+| Number of ships | New orders, deliveries and scrapping | No free feed found yet. The board shows BIMCO's order figures, copied by hand from news reports |
 | Costs | Fuel, US interest rates, the dollar | Yahoo Finance |
 | Market mood | S&P 500, VIX, oil volatility | Yahoo Finance |
 | Bets against | Short positions in Oslo shares | Finanstilsynet |
@@ -131,6 +131,8 @@ What the code enforces:
 | Saxo simulation only | Any other address is refused. Nothing in the project calls Saxo yet | `engine/guardrails.js` |
 | No order code, no keys | A check reads every file. Only `scripts/download.js` may use the internet, only from its three sources, and it may not send anything. It runs on every pull request | `scripts/check-code.js` |
 
+`node scripts/check-code.js` runs the file check. `node scripts/paper-log.js <log file> [entry.json]` checks a paper log and, if an entry is given, adds it. `test/guardrails.test.js` shows what an entry looks like.
+
 What they cannot stop:
 
 - **Code written to hide what it does.** The check looks for known patterns in text. It catches mistakes and plain attempts, not disguise.
@@ -203,10 +205,6 @@ Node 22 or later, nothing to install:
 ```
 node --test
 node scripts/download.js
-node scripts/check-code.js
-node scripts/paper-log.js <log file> [entry.json]
 ```
 
-The second command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists missing days, repeated days, weekend rows, frozen prices and old figures. It ends with an error code if it finds a problem that is not on the short list of accepted gaps in `engine/universe.js`. Then `node scripts/build-board.js` measures how each force moves each segment and writes the result to `data/raw/board.js`. The rules it follows are at the top of `engine/macro.js`. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
-
-The third runs the check for order code and keys. The fourth checks a paper log and, if an entry is given, adds it. `test/guardrails.test.js` shows what an entry looks like.
+The second command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists missing days, repeated days, weekend rows, frozen prices and old figures. It ends with an error code if it finds a problem that is not on the short list of accepted gaps in `engine/universe.js`. Then `node scripts/build-board.js` measures how each force moves each segment and writes the macro board, one page with everything in it, to `data/raw/macro-board.html`. Open that file in a browser. Do not publish it, because it shows Yahoo Finance prices. The rules it follows are at the top of `engine/macro.js`. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.

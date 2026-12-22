@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shipping macro board</title>
+<meta name="claude:search" content="A one-page monitor of what moves shipping shares. It shows how tankers, dry bulk, containers and gas moved over the last month and how much the US market and freight explain, then oil, metals, interest rates and fear gauges, daily ship traffic through Hormuz, Suez and Panama, and how each force usually moves each segment. Steel grey and black with blue for up and red for down. Similar to a market dashboard or sector monitor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#101315,#eef1f3);--soft:light-dark(#4c565e,#a9b4bc);--line:light-dark(#c3cbd1,#39424a);--up:light-dark(#1f5fd6,#4d8df0);--down:light-dark(#e0281c,#ec5a4c);--side:light-dark(#101315,#0c0e10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);max-width:20ch}h2{font-size:28px}h3{font-size:17px}p{margin:0;max-width:68ch}
+a{color:inherit}button,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.hero{background:var(--side);color:#eef1f3;color-scheme:dark;display:grid;gap:clamp(24px,3vw,40px)}
+.hero p,.hero small{color:#a9b4bc}
+section{display:grid;gap:20px}section+section{padding-top:0}#forces{margin-bottom:-28px}
+.cols{display:grid;gap:clamp(20px,2.6vw,36px);grid-template-columns:repeat(4,minmax(0,1fr))}
+.big{font-size:clamp(38px,5vw,64px);font-variant-numeric:tabular-nums;margin:6px 0 4px}
+small,.soft{font-size:14px;color:var(--soft)}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;margin-top:12px}
+.bar{grid-column:1/-1;height:10px;position:relative;background:linear-gradient(#59646d,#59646d) var(--zero)/1px 100% no-repeat}
+.bar i{position:absolute;inset-block:0;border-radius:0 3px 3px 0}.bar i.neg{border-radius:3px 0 0 3px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.panel{background:var(--panel);padding:clamp(16px,2vw,26px);border-radius:4px}
+.two{display:grid;gap:clamp(18px,2.2vw,28px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#forces{columns:2;column-gap:clamp(18px,2.2vw,28px)}#forces .panel{break-inside:avoid;margin-bottom:clamp(18px,2.2vw,28px)}
+.force{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:11px 0;border-top:1px solid var(--line)}
+.force b{font-weight:500}.force .chg{font-weight:600;font-size:18px}
+.rare{background:var(--ink);color:var(--panel);border-radius:3px;padding:1px 6px;font-size:13px;white-space:nowrap}
+.panel h3{padding-bottom:12px}
+.straits{display:grid;gap:18px clamp(20px,2.6vw,36px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.straits .note{align-self:center}.wrap{position:relative}svg{display:block;width:100%;touch-action:pan-y}svg text{font:13px Inter,sans-serif;fill:var(--soft)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.4;padding:6px 10px;border-radius:4px;display:none;white-space:nowrap;z-index:2}.tip b{display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;text-align:right;padding:8px;font-size:14px;color:var(--soft);vertical-align:bottom}th:first-child{text-align:left;padding-left:0}
+td{border-top:1px solid var(--line);padding:3px;text-align:right;font-variant-numeric:tabular-nums}tbody th{border-top:1px solid var(--line);color:var(--ink);font-size:15px}
+td span{display:block;padding:7px 8px;border-radius:3px}
+.pick{border:0;background:none;padding:6px 0;text-align:left;cursor:pointer;min-height:40px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.pick[aria-pressed=true]{font-weight:600;text-decoration-color:var(--ink)}
+details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}.hbar i{grid-column:1/-1;height:10px;border-radius:0 3px 3px 0;background:var(--up)}
+ul{margin:0;padding-left:20px;max-width:75ch;display:grid;gap:8px}
+@media(max-width:900px){.cols,.straits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#forces{columns:1}#links tr>:nth-child(2){display:none}.two{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,tbody th{font-size:13px;padding:6px 3px}tbody th{padding-left:0}td{padding:2px 1px}td span{padding:7px 3px}.big{font-size:36px}}
+@media(max-width:480px){.straits{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="band" id="empty" hidden><h1>No data yet</h1><p style="padding-top:16px">Run <code>node scripts/download.js</code> and then <code>node scripts/build-board.js</code>, and open this page again.</p></div>
+<main id="board" hidden>
+<header class="band hero">
+  <div><h1 id="title"></h1><p id="when" style="padding-top:14px"></p></div>
+  <div class="cols" id="segments"></div>
+  <p>The bars split each move into what the US stock market and freight usually account for, and everything else. Only tankers and dry bulk have a freight fund to compare with.</p>
+</header>
+<section class="band" style="padding-top:clamp(28px,4vw,56px)">
+  <div><h2>What moved this month</h2><p class="soft" style="padding-top:6px">Change over the last 20 trading days. The line under each says how that compares with other months in the past five years.</p></div>
+  <div id="forces"></div>
+</section>
+<section class="band">
+  <div><h2>Where the ships are going</h2><p class="soft" style="padding-top:6px">Ships per day, monthly average since 2019. The dashed line is the average for January to October 2023, before ships began avoiding the Red Sea.</p></div>
+  <div class="panel">
+    <div class="straits" id="straits"></div>
+    <details><summary>Show the last 12 months as a table</summary><div class="scroll"><table id="months"></table></div></details>
+    <small>Source: IMF PortWatch, through DataHub's copy. Averages are ours. Ships that switch off their tracking are not counted, so Hormuz and the Red Sea can look emptier than they are.</small>
+  </div>
+</section>
+<section class="band">
+  <div><h2>How each force usually moves shipping</h2><p class="soft" style="padding-top:6px">How shares moved in a week when the force made a typical rise, over the past two years. Coloured cells are clear links. Grey ones could be chance. Pick a force to see its history.</p></div>
+  <div class="panel"><div class="scroll"><table id="links"></table></div><p class="soft" id="luck" style="padding-top:12px"></p></div>
+  <div class="panel"><h3 id="histTitle"></h3><div class="cols" id="history"></div><p class="soft" style="padding-top:12px">Each point uses the two years before it. The shaded area is the margin of error, two standard errors either way. Where it covers zero, no clear link.</p></div>
+</section>
+<section class="band">
+  <div class="two">
+    <div class="panel"><h3>New ships on the way</h3><div id="orders"></div><small>Ships on order as a share of today's fleet. Many new ships push freight rates down later. BIMCO figures, copied by hand from news reports. In our gas group, only FLEX LNG owns LNG carriers. BW LPG and Dorian own LPG carriers.</small></div>
+    <div class="panel"><h3>Bets against Oslo shipping shares</h3><div id="shorts"></div><small id="shortsNote"></small></div>
+  </div>
+</section>
+<section class="band">
+  <div><h2>How to read this</h2></div>
+  <ul>
+    <li>The board describes what happened. In our tests so far, last month's freight or oil move did not predict next month's shares.</li>
+    <li>"Everything else" is what the split cannot explain: company news, other forces, and error.</li>
+    <li>Each segment is an equal split of its New York-listed shares, dividends included: <span id="members"></span>.</li>
+    <li>Freight is measured by two funds, BWET and BDRY, that hold freight contracts. BWET has existed only since May 2023. Oil, metals and fuel use the nearest futures contract, so a switch between contracts can show up as a move that no one trading a single contract had.</li>
+    <li>BW LPG counts from April 2024 and TORM from May 2020, because their New York prices often stood still before that.</li>
+    <li>Prices come from Yahoo Finance, which is unofficial. Short positions come from Finanstilsynet. <span id="checks"></span></li>
+  </ul>
+</section>
+</main>
+<script src="../data/raw/board.js"></script>
+<script>
+if (typeof BOARD === "undefined") document.getElementById("empty").hidden = false;
+else {
+  const B = BOARD, $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+  $("board").hidden = false;
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const day = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const month = m => day(m + "-15").slice(3);
+  const sign = (x, d) => { const t = Math.abs(x).toFixed(d); return (Number(t) === 0 ? "" : x < 0 ? "−" : "+") + t; };
+  const pct = (x, d = 0) => (x === null ? "no data" : sign(100 * x, d) + "%");
+  const verb = x => (x === null ? "has no new figure" : Math.abs(x) < 0.005 ? "barely moved" : `${x > 0 ? "rose" : "fell"} ${Math.abs(100 * x).toFixed(0)}%`);
+  const color = x => (x < 0 ? "var(--down)" : "var(--up)");
+
+  // Title: the freight-linked segment that moved most, beside its freight rate.
+  const freightOf = { tankers: ["tanker", "BWET"], dryBulk: ["dry bulk", "BDRY"] };
+  const lead = B.segments.filter(s => freightOf[s.id]).sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
+  const [word, fund] = freightOf[lead.id], freight = B.forces.find(f => f.id === fund).change;
+  $("title").textContent = `${word[0].toUpperCase() + word.slice(1)} shares ${verb(lead.change)} ${lead.change * freight < 0 ? "while" : "and"} ${word} freight ${verb(freight)}`;
+  $("when").textContent = `The month from ${day(B.monthAgo)} to ${day(B.day)}. Prices from Yahoo Finance. Ship counts run to ${day(B.straits.map(s => s.date).sort()[0])}.`;
+
+  const parts = s => [["US market", s.split.market], ["Freight", s.split.freight], ["Everything else", s.split.rest]];
+  const all = B.segments.filter(s => s.split).flatMap(s => parts(s).map(p => p[1] ?? 0)), lo = Math.min(0, ...all), span = Math.max(0, ...all) - lo || 1;
+  $("segments").innerHTML = B.segments.map(s => `<div><h3>${esc(s.label)}</h3><div class="big">${pct(s.change)}</div><small>${s.rank === null ? "No figure for the newest day" : `Bigger than ${Math.round(100 * s.rank)}% of months`}</small>${s.split ? parts(s).map(([n, v]) => `<div class="part" style="--zero:${-100 * lo / span}%"><span>${n}</span><span class="num">${v === null ? "no data" : pct(v, 1)}</span><div class="bar">${v === null ? "" : `<i class="${v < 0 ? "neg" : ""}" style="left:${100 * (Math.min(v, 0) - lo) / span}%;width:${100 * Math.abs(v) / span}%;background:${color(v)}"></i>`}</div></div>`).join("") : "<small>Too little history to split</small>"}</div>`).join("");
+
+  const change = f => (f.change === null ? "no data" : f.diff ? sign(f.change, f.unit === "%" ? 2 : 1) + " points" : pct(f.change, 1));
+  const size = f => (f.rank === null ? "No figure for the newest day" : f.rank >= 0.9 ? `<span class="rare">Rare: bigger than ${Math.round(100 * f.rank)}% of months</span>` : `Bigger than ${Math.round(100 * f.rank)}% of months`) + (f.days < 1260 ? " since May 2023" : "");
+  $("forces").innerHTML = [...new Set(B.forces.map(f => f.group))].map(g => `<div class="panel"><h3>${esc(g)}</h3>${B.forces.filter(f => f.group === g).map(f => `<div class="force"><b>${esc(f.label)}</b><span class="num chg">${change(f)}</span><small>${size(f)}</small><small class="num">${f.level.toLocaleString("en-GB")}</small><small>${esc(f.unit)}</small><small class="num">${day(f.date)}</small></div>`).join("")}</div>`).join("");
+
+  // Line chart with an optional shaded range, a reference line and a hover readout. points: [label, value, margin].
+  function chart(box, points, { height, ref, format, ticks, low = Infinity, high = -Infinity, name }) {
+    const svg = document.createElementNS(NS, "svg"), tip = document.createElement("div");
+    tip.className = "tip"; box.classList.add("wrap"); box.append(svg, tip);
+    svg.setAttribute("height", height); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", name); svg.setAttribute("tabindex", "0");
+    const vals = points.flatMap(p => [p[1] - (p[2] ?? 0), p[1] + (p[2] ?? 0)]).concat(ref ?? 0, 0), min = Math.min(low, ...vals), max = Math.max(high, ...vals) * 1.05 || 1;
+    let W = 0, at = points.length - 1;
+    const x = i => 4 + (i / (points.length - 1)) * (W - 12), y = v => 8 + (1 - (v - min) / (max - min)) * (height - 32);
+    const path = f => points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f(p)).toFixed(1)}`).join("");
+    function draw() {
+      W = svg.clientWidth;
+      if (!W) return;
+      const back = points.map((_, i) => points.length - 1 - i).map(i => `L${x(i).toFixed(1)} ${y(points[i][1] - points[i][2]).toFixed(1)}`).join("");
+      svg.innerHTML = `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>` +
+        (points[0].length > 2 ? `<path d="${path(p => p[1] + p[2])}${back}Z" fill="var(--soft)" opacity=".22"/>` : "") +
+        (ref ? `<line x1="0" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>` : "") +
+        `<path d="${path(p => p[1])}" fill="none" stroke="var(--up)" stroke-width="2" stroke-linejoin="round"/><g></g>` +
+        ticks.map(([i, t], k) => `<text x="${x(i)}" y="${height - 4}" text-anchor="${k ? (k === ticks.length - 1 ? "end" : "middle") : "start"}">${t}</text>`).join("");
+      mark(at, false);
+    }
+    function mark(i, show) {
+      at = Math.max(0, Math.min(points.length - 1, i));
+      const p = points[at];
+      svg.querySelector("g").innerHTML = (show ? `<line x1="${x(at)}" x2="${x(at)}" y1="4" y2="${height - 22}" stroke="var(--soft)"/>` : "") + `<circle cx="${x(at)}" cy="${y(p[1])}" r="4.5" fill="var(--up)" stroke="var(--panel)" stroke-width="2"/>`;
+      tip.style.display = show ? "block" : "none";
+      if (show) {
+        const b = document.createElement("b"); b.textContent = format(p); tip.replaceChildren(b, p[0]);
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(at) - tip.offsetWidth / 2)) + "px";
+      }
+    }
+    svg.onpointermove = svg.onpointerdown = e => mark(Math.round(((e.clientX - svg.getBoundingClientRect().left - 4) / (W - 12)) * (points.length - 1)), true);
+    svg.onpointerleave = svg.onblur = () => mark(points.length - 1, false);
+    svg.onfocus = () => mark(at, true);
+    svg.onkeydown = e => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); mark(at + s, true); } };
+    const sizes = new ResizeObserver(draw); sizes.observe(svg);
+  }
+
+  const against = s => `${Math.abs(Math.round(100 * (s.level / s.normal - 1)))}% ${s.level < s.normal ? "below" : "above"} 2023`;
+  $("straits").innerHTML = B.straits.map(s => `<div><h3 style="padding:0">${esc(s.name)}</h3><div><span class="big" style="font-size:32px">${s.level < 10 ? s.level : Math.round(s.level)}</span> <small>a day, ${against(s)}</small></div><small>Four weeks to ${day(s.date)}</small><div class="plot"></div><small>${pct(s.change)} from the four weeks before</small></div>`).join("") + `<p class="note soft">Longer routes keep ships busy for longer, which leaves fewer free and tends to lift freight rates. The Cape is the detour around the Red Sea.</p>`;
+  document.querySelectorAll("#straits .plot").forEach((box, i) => {
+    const s = B.straits[i], n = s.months.length - 1;
+    chart(box, s.months.map(([m, v]) => [month(m), v]), { height: 150, ref: s.normal, name: `${s.name}, ships per day by month`, format: p => `${p[1]} ships a day`,
+      ticks: [[0, s.months[0][0].slice(0, 4)], [s.months.findIndex(m => m[0] === "2023-01"), "2023"], [n, s.months[n][0].slice(0, 4)]] });
+  });
+  $("months").innerHTML = `<thead><tr><th>Ships a day</th>${B.straits.map(s => `<th>${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${B.straits[0].months.slice(-12).map(([m], k) => `<tr><th>${month(m)}</th>${B.straits.map(s => `<td>${s.months.at(k - 12)[1].toFixed(1)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+  const links = B.segments.flatMap(s => B.forces.map(f => s.links[f.id])), peak = Math.max(...links.map(l => (l ? Math.abs(l.move) : 0)));
+  const typical = f => { const t = B.segments[0].links[f.id]?.typical; return t == null ? "" : f.diff ? sign(t, f.unit === "%" ? 2 : 1) + " pts" : pct(t, 1); };
+  const cell = l => (!l ? "<td>–</td>" : `<td title="Margin of error ${(200 * l.error).toFixed(1)}. ${l.weeks} weeks."><span style="${l.clear ? `background:color-mix(in srgb,${color(l.move)} ${Math.round(12 + 40 * Math.abs(l.move) / peak)}%,var(--panel))` : "color:var(--soft)"}">${pct(l.move, 1)}${l.changed ? "*" : ""}</span></td>`);
+  $("links").innerHTML = `<thead><tr><th>When this rises</th><th>by</th>${B.segments.map(s => `<th>${esc(s.label)}</th>`).join("")}</tr></thead><tbody>${B.forces.map((f, i) => `<tr><th><button class="pick" id="pick-${i}">${esc(f.label.replace(", standing in for ship fuel", ""))}</button></th><td><span style="color:var(--soft)">${typical(f)}</span></td>${B.segments.map(s => cell(s.links[f.id])).join("")}</tr>`).join("")}</tbody>`;
+  const clear = links.filter(l => l?.clear).length;
+  $("luck").textContent = `These links describe the past and do not predict. ${links.filter(Boolean).length} were measured and ${clear} are clear. About ${Math.round(links.filter(Boolean).length * 0.05)} would look clear by chance alone. A star marks a link that differs clearly from the two years before. Weeks to ${day(B.day)}.`;
+
+  function history(i) {
+    const f = B.forces[i];
+    B.forces.forEach((_, k) => $(`pick-${k}`).setAttribute("aria-pressed", k === i));
+    $("histTitle").textContent = `${f.label}: how the link has changed`;
+    const lines = B.segments.map(s => B.history[s.id][f.id]), edge = lines.flat().flatMap(p => [p[1] - 2 * p[2], p[1] + 2 * p[2]]);
+    $("history").innerHTML = B.segments.map(s => `<div><small>${esc(s.label)}</small><div class="plot"></div></div>`).join("");
+    document.querySelectorAll("#history .plot").forEach((box, k) => {
+      const p = lines[k];
+      if (p.length < 2) { box.textContent = "Too little history"; return; }
+      chart(box, p.map(([d, v, e]) => [day(d), v, 2 * e]), { height: 150, low: Math.min(...edge), high: Math.max(...edge), name: `${B.segments[k].label} and ${f.label}, link over time`,
+        format: q => `${pct(q[1], 1)}, give or take ${(100 * q[2]).toFixed(1)}`, ticks: [[0, p[0][0].slice(0, 4)], [p.length - 1, p.at(-1)[0].slice(0, 4)]] });
+    });
+  }
+  B.forces.forEach((_, i) => { $(`pick-${i}`).onclick = () => history(i); });
+  history(B.forces.findIndex(f => f.id === "SPY"));
+
+  $("orders").innerHTML = B.orders.map(o => `<div class="hbar"><span>${esc(o.label)}</span><b class="num">${o.share === null ? "not found" : Math.round(100 * o.share) + "%"}</b>${o.share === null ? "" : `<i style="width:${100 * o.share}%"></i><small><a href="${esc(o.source)}">BIMCO</a>, ${esc(o.date)}</small>`}</div>`).join("");
+  const share = x => (x > 0 ? x.toFixed(2) + "%" : "under 0.5%"); // 0 in the register means below the publishing limit
+  const open = B.shorts.filter(s => s.now > 0), none = B.shorts.filter(s => !s.now).map(s => s.name);
+  $("shorts").innerHTML = open.map(s => `<div class="hbar"><span>${esc(s.name)}</span><b class="num">${share(s.now)}</b><i style="width:${Math.min(100, 20 * s.now)}%"></i><small>${share(s.before)} a month ago. Last change ${day(s.date)}</small></div>`).join("") || "<p>All are under the 0.5% publishing limit.</p>";
+  $("shortsNote").textContent = `Share of the company that others have borrowed and sold, hoping to buy back cheaper. Bars run to 5%. Only positions of 0.5% or more are published.${none.length ? ` Under 0.5%, or none: ${none.join(", ")}.` : ""} Source: Finanstilsynet, downloaded ${day(B.downloaded)}.`;
+  $("members").textContent = B.segments.map(s => `${s.label.toLowerCase()} (${s.members.map(m => `${m.name} ${pct(m.change)}`).join(", ")})`).join("; ");
+  $("checks").textContent = B.problems.length ? `The data check found: ${B.problems.join("; ")}.` : "The data check found no unexpected gaps, repeated days or old figures.";
+}
+</script></body></html>
