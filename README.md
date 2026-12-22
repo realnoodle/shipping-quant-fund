@@ -81,7 +81,7 @@ Someone who holds the call we sold gains from exercising it early roughly when t
 
 - Check every spread two trading days before the ex-dividend date, and again on the last trading day before it.
 - If the sold call is in the money, the check says close the whole spread, unless the sold call's time value is more than twice the declared dividend. Without a usable quote, treat the time value as zero. The factor of two is a chosen safety margin, not a tested number.
-- Close on the day of the first check that says so, at that day's closing bid and ask. If either option has no usable quote that day, try again on the last trading day before the ex-dividend date. After that, the normal exit rule applies: use the next day when both options have a quote, and after five trading days without one count the spread as worth zero.
+- Close on the day of the first check that says so, at that day's closing bid and ask. If either option has no usable quote that day, try again to close on the last trading day before the ex-dividend date, whatever the second check says. After that, the normal exit rule applies: use the next day when both options have a quote, and after five trading days without one count the spread as worth zero.
 - Never close only one half of a spread.
 - Between the announcement of a dividend and its ex-dividend date, never open a spread whose sold call is already in the money.
 - If a sold call is exercised anyway, the owner is told the same day and no agent acts on it. Paper trading books the dividend as a loss.
