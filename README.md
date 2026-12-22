@@ -1,6 +1,6 @@
 # Mini quant fund: shipping
 
-A miniature hedge fund that studies one industry, shipping, and trades it on paper. It follows the forces that move freight rates, turns them into ideas with a known maximum loss, and reviews every position on the monthly option expiry date. No real orders are placed.
+A miniature hedge fund that studies one industry, shipping, and trades it on paper through shares and options. Options are one tool, not the centre. It follows the forces that move freight rates, turns them into ideas with a planned loss, and reviews every position on the monthly option expiry date. No real orders are placed. What the fund is and how it works is in [the mandate](docs/mandate.md). If the two differ, the rules here win.
 
 Other sectors come later, and only if shipping goes well. Salmon is first in line.
 
@@ -8,7 +8,7 @@ Other sectors come later, and only if shipping goes well. Salmon is first in lin
 
 - Its shares react to forces we can follow: oil, trade, wars, canals, interest rates and the number of ships.
 - Much of that data is free.
-- Oslo and New York list many of the same companies. We can hold shares in one and trade options in the other.
+- Oslo and New York list many of the same companies.
 - Being small is not a disadvantage here. Large funds need more trading volume than many shipping shares offer.
 
 ## The macro map
@@ -44,9 +44,10 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 
 | Rule | Reason |
 |---|---|
-| Every position has a known maximum loss before it is opened | No naked calls and no uncovered short sales |
-| Anything that combines shares and options is held at Saxo | Shares at Nordnet cannot cover options at Saxo |
-| Nordnet is only for shares held on their own | |
+| The loss we plan for is known and within the limits before a position is opened | No naked calls |
+| The fund leans long | Shorts are allowed on paper only, see below |
+| One broker is assumed, Saxo | Shares can then cover options |
+| Examples and tests use several companies, not one | One company's shares or options can behave unlike the rest |
 | Options are traded in New York | Frontline trades about 23,500 option contracts a day there, against about 160 in Oslo |
 | Buy options with about six months left, close them with at least two months left | Time costs less per month, see below |
 | Every position is reviewed on the monthly expiry date | A fixed rhythm, not a reaction to news |
@@ -56,24 +57,41 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 
 ### Paper account and limits
 
-The account is 100,000 NOK of pretend money. The owner set these limits:
+The account is 250,000 NOK of pretend money. The owner set these limits:
 
 | Limit | Share of the starting account | Amount |
 |---|---|---|
-| Maximum loss per position | 3% | 3,000 NOK |
-| Maximum loss across all open positions | 15% | 15,000 NOK |
-| Stop and review when the account has fallen | 25% | at 75,000 NOK |
+| Maximum loss per position | 3% | 7,500 NOK |
+| Maximum loss across all open positions | 15% | 37,500 NOK |
+| Stop and review when the account has fallen | 25% | at 187,500 NOK, a loss of 62,500 NOK |
+
+**Loss on a share, decided by the owner:** a 30% fall counts as the planned loss. One share position is therefore at most 25,000 NOK, and shares are at most 125,000 NOK in total. A fall beyond 30% breaks the limit, and it happens: twelve tanker and dry bulk shares fell more than 30% between two monthly expiries in 1.5% of 2,448 cases from 2010 to December 2026. The worst single day was -41%. These are companies that still exist, so the true figure is probably higher (Yahoo Finance prices).
 
 A limit per segment, such as tankers or dry bulk, is also needed. Its number is still open.
 
 How the limits are applied. These are working rules that the owner has not reviewed:
 
-- The 3,000 NOK counts the price paid at the ask, minus the bid received, plus the fees to open and close. A trade that does not fit is skipped, never rounded up.
+- For options, the 7,500 NOK counts the price paid at the ask, minus the bid received, plus the fees to open and close. A trade that does not fit is skipped, never rounded up.
 - The 3% is the planned maximum, not a hard ceiling. Early exercise of a sold call can add a dividend on top of it. The dividend rule below makes that less likely but cannot rule it out.
 - Fees are assumed to be $2 per contract each way, or $8 for a spread opened and closed. Saxo Norway's price page shows USD 2.00 at its entry tier but does not state the unit, so "per contract" is an assumption.
 - A trade is skipped if its estimated total cost is more than a third of the spread's middle price, halfway between bid and ask. Total cost is the gap between bid and ask on both options at entry, counted once for opening and closing together, plus all fees. This cut-off is a judgement.
 
-At this size, trading costs are the main obstacle. If the gap between bid and ask is $0.15 to $0.30 per option, they come to 19 to 34% of the middle price for a spread of about $200, such as Frontline $50/$55. Cheaper spreads cost relatively more: 28 to 51% at about $134. More expensive ones cost less: 11 to 19% at about $354. The real gaps are not known yet, so every paper trade records them. The $50/$60 Frontline spread in the table below costs more than 3,000 NOK for one contract at about 9.9 NOK to the dollar, so the account needs narrower spreads or cheaper shares.
+### Which companies and trades fit
+
+Trading costs decide which options are usable. This is modelled for six-month call spreads on 22 December 2026. It assumes a gap of $0.15 to $0.30 between bid and ask per option, $8 in fees, last year's share price swings as the volatility, a 4% interest rate, no dividends and 9.93 NOK to the dollar. Share prices are from Yahoo Finance.
+
+| Spread | Most we plan to lose | Cost, share of the middle price |
+|---|---|---|
+| Scorpio Tankers $80/$95 | about 5,400 to 5,600 NOK | 7 to 13% |
+| Teekay Tankers $95/$110 | about 5,400 to 5,500 NOK | 7 to 13% |
+| Dorian LPG $49/$59 | about 3,700 to 3,800 NOK | 11 to 19% |
+| Star Bulk $28/$34 | about 2,200 to 2,400 NOK | 19 to 34% |
+| DHT $23/$28 | about 2,000 to 2,200 NOK | 21 to 38% |
+| Nordic American Tankers $7/$9 | about 950 to 1,100 NOK | 52 to 93% |
+
+Options on dearer shares cost relatively less to trade. International Seaways and Danaos are just too large, at about 8,800 to 9,000 NOK. Nordic American Tankers fails the cost rule above, and DHT and Star Bulk fail it when the gap is wide. The real gaps are not known yet, so every paper trade records them. The strikes that are actually listed may differ.
+
+A covered call needs 100 shares. These fit within 25,000 NOK for DHT (23,300), BW LPG (22,900), Genco (24,600), Flex LNG (21,200) and CMB.TECH (20,300), and for cheaper shares such as Costamare, Pangaea, Hafnia, Safe Bulkers and Nordic American Tankers. Star Bulk just misses at 28,100. We have not tested whether covered calls pay.
 
 ### The dividend rule
 
@@ -109,6 +127,16 @@ Single calls have to earn their place against spreads in the tests.
 
 Six months is the starting point. Two things still need checking with real prices: trading costs, and dividends. Frontline paid $8.37 a share in 2026, about 17% of today's price. Owners of a call do not receive that.
 
+## Short selling
+
+With real money there is no borrowing, no lending and no short selling. On 22 December 2026 the owner opened for short selling on paper. The rules below are working rules that the owner has not reviewed:
+
+- A share is sold short only as one half of a pair, against a long position of at least the same value. The fund as a whole always leans long.
+- Borrowing costs and dividends owed are charged to the paper account.
+- No cash is borrowed. Margin is only the security set aside for the short.
+- A short has no natural maximum loss. No short is opened, even on paper, until a pairs idea has passed its test and the owner has set how its loss is counted.
+- Uncovered calls stay forbidden.
+
 ## Guardrails
 
 No agent or script may trade, borrow or lend with real money.
@@ -117,7 +145,7 @@ No agent or script may trade, borrow or lend with real money.
 - Practice orders, if we add them, go to Saxo's simulation. The code accepts the simulation address and refuses the live one.
 - No keys, passwords or tokens for a live account are stored anywhere in the project.
 - The owner signs in personally and types the password personally.
-- No borrowing, no lending of shares, no uncovered short sales, on paper either.
+- With real money: no borrowing, no lending and no short sales. On paper, only what "Short selling" above allows.
 - The technical reviewer does not merge a change that weakens a guardrail without the owner's written approval.
 
 What protects a real broker account:
@@ -179,11 +207,19 @@ The six fund roles are set up as agents in `.claude/agents/`. How work passes be
 |---|---|
 | 1. Shipping macro board | One page shows every force on the map, what changed this month, and how each shipping segment reacted |
 | 2. Shipping research | Each idea has been tested on past data, with costs, and is either kept or dropped |
-| 3. Frontline options | We know from real prices whether its options have been cheap or expensive, and what a six-month spread would have returned |
-| 4. Risk | Limits are enforced by code, and the book has loss estimates and crisis tests |
-| 5. Fund desk and agents | The monthly cycle runs from idea to recorded decision, and one page shows the paper trades |
-| 6. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares. One year tests discipline and cost estimates, not profit |
-| 7. Later | Swaps, structured products, counterparty risk, and other sectors |
+| 3. Share strategies | The basket is running on paper, and the trend and event ideas are kept or dropped |
+| 4. Shipping options | We know from real prices whether shipping options have been cheap or expensive, and what six-month spreads would have returned |
+| 5. Risk | Limits are enforced by code, and the book has loss estimates and crisis tests |
+| 6. Fund desk and agents | The monthly cycle runs from idea to recorded decision, and one page shows the paper trades |
+| 7. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares. One year tests discipline and cost estimates, not profit |
+| 8. Later | Swaps, structured products, counterparty risk, and other sectors |
+
+The share strategies come in this order:
+
+1. **Basket.** The four most traded tanker shares (FRO, DHT, INSW, STNG) and the four most traded dry bulk shares (SBLK, GNK, SB, PANL), by average dollar volume over the 30 days to 22 December 2026. Each gets 12,500 NOK, 100,000 NOK in all, reviewed monthly. This uses 30,000 of the 37,500 NOK loss limit and leaves room for one more full position. The basket claims no edge. Every other idea has to beat it. (Working rule, not reviewed by the owner.)
+2. **Trend rule.** Hold each half only while its index is above its 210-day average. Retest it unchanged on QuantConnect with merged and delisted companies. It passes with a t of at least 2 against the basket, if it is also no worse than the basket per unit of risk since 2018.
+3. **Events.** Canal and strait disruptions. Research only, until enough events are counted.
+4. **Pairs.** Last. The first form failed, see the [ideas tried](ideas/README.md).
 
 ## Data notes
 
