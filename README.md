@@ -173,6 +173,8 @@ QuantConnect is a place to run a study. It is not the fund's engine, and it is n
 
 The agents are similar models and can share the same blind spots. The limits are therefore code, not opinions.
 
+The five fund roles are set up as agents in `.claude/agents/`. How work passes between them is in [docs/agents.md](docs/agents.md).
+
 **The monthly cycle:** research three weeks before expiry, position design two weeks before, the historian one week before, the risk check two days before, the decision on expiry day, and last month's result recorded the day after.
 
 ## Build order
