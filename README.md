@@ -71,6 +71,8 @@ Modelled for Frontline at $50.38 on 22 December 2026, with 55% volatility, a 4.3
 
 A spread buys one call and sells a higher one. It costs less than half as much as the six-month call, barely loses value while we wait, and loses at most its price unless the call we sold is exercised early. That can happen just before an ex-dividend date and leave us owing the dividend, which is why two-part positions are checked before each one. The other trade-off is a capped gain.
 
+Single calls have to earn their place against spreads in the tests.
+
 Six months is the starting point. Two things still need checking with real prices: trading costs, and dividends. Frontline paid $8.37 a share in 2026, about 17% of today's price. Owners of a call do not receive that.
 
 ## Guardrails
@@ -124,7 +126,7 @@ The agents are similar models and can share the same blind spots. The limits are
 | 3. Frontline options | We know from real prices whether its options have been cheap or expensive, and what a six-month spread would have returned |
 | 4. Risk | Limits are enforced by code, and the book has loss estimates and crisis tests |
 | 5. Fund desk and agents | The monthly cycle runs from idea to recorded decision |
-| 6. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares |
+| 6. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares. One year tests discipline and cost estimates, not profit |
 | 7. Later | Swaps, structured products, counterparty risk, and other sectors |
 
 ## Data notes
