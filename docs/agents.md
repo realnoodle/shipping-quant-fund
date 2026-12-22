@@ -1,6 +1,6 @@
 # How the agents work together
 
-The README says who does what. This file says how work passes between them. The agents are the files in `.claude/agents/`, which Claude Code loads by itself when it is opened in this repository.
+The README says who does what. This file says how work passes between them. The agents are the files in `.claude/agents/`, which Claude Code loads by itself when it is opened in this repository. Check that it did, by asking for the list of agents. If a general agent is told to follow the file instead, its tools are not locked, and the result must say so.
 
 ## One idea, five hands
 
@@ -14,14 +14,14 @@ Each idea gets a folder, `ideas/<number>-<name>/`. Every step is a file, and eac
 | 4 | `risk-officer` | `4-risk.md` | The limit code has passed the position, or there is no position |
 | 5 | `investment-chief` | `5-decision.md` | Always ends in a paper trade or none |
 
-The dates in the monthly cycle are in the README.
+The dates in the monthly cycle are in the README. Every idea tried is listed in [ideas/README.md](../ideas/README.md), also the ones that failed.
 
 ## The session that runs the cycle
 
 An ordinary Claude Code session starts the agents one at a time. It has no vote.
 
 - It gives each agent the folder and the date of the decision, and no opinion of its own.
-- The historian, the risk officer and the investment chief cannot write files. The session saves their replies without editing them.
+- The historian, the risk officer and the investment chief cannot write files. The session saves their replies without editing them, and checks that the file is there before it starts the next agent.
 - It posts the idea on its GitHub issue before step 2. The time of that comment shows that the rule came before the result.
 - If an agent returns a question or an error, it goes back to the agent whose file caused it. Files from earlier rounds are kept, with the reason for the new round.
 - Finished work goes into a pull request, which follows `docs/reviewing.md`.
