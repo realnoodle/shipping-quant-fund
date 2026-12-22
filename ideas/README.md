@@ -6,8 +6,8 @@ Every idea is listed here, also the ones that failed. How an idea moves through 
 |---|---|---|---|---|
 | 1 | [Buy dry bulk shares when the freight fund rose and they did not](001-freight-divergence/1-idea.md) | t = 1.03, needed 2.0 | 15, May 2018 to October 2026 | Dropped, no trade |
 | 2 | Basket of tanker and dry bulk shares, scaled down when prices swing more | t = -1.85, needed 2.0. Return per unit of risk 0.24, against 0.35 for holding the basket | 202 months, March 2010 to December 2026 | Dropped |
-| 3 | Hold each half of the basket only above its 210-day average | t = 1.53, needed 2.0. 0.62 against 0.35. Better from 2010 to 2017 (0.57 against -0.22), worse since 2018 (0.66 against 0.80) | 202 months, March 2010 to December 2026 | Not passed. One unchanged retest allowed, with delisted companies |
-| 4 | Pairs of the closest companies, opened at 2 standard deviations | t = -0.09, needed 2.0. -0.3% a year | 330, 2010 to December 2026 | Dropped in this form |
+| 3 | Hold each half of the basket only above its 210-day average | t = 1.53, needed 2.0. 0.62 against 0.35. Better from 2010 to 2017 (0.57 against -0.22), worse since 2018 (0.66 against 0.80) | 202 months, March 2010 to December 2026 | Not passed. One unchanged retest allowed, with delisted companies. It covers mostly the same years, so it is not a test on unseen data |
+| 4 | Pairs of the closest companies, opened at 2 standard deviations | t = -0.09, needed 2.0. -0.3% a year. The worst single pair lost 81% of the value of one side | 330, 2010 to December 2026 | Dropped in this form |
 
 Ideas 2 to 4 did not go through the agents and have no folder. Their rules were fixed before the first run on 22 December 2026. They use 12 companies that still exist and a cost of 0.3% of the value traded. For the pairs, borrowing costs 3% a year. At a cost of 0.6% the t-values are -1.98, 1.43 and -0.71. GOGL and EGLE were removed after the first run, because Yahoo Finance has reused those tickers. No conclusion changed. The code is not in this repository yet.
 
