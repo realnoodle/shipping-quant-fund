@@ -69,11 +69,23 @@ A limit per segment, such as tankers or dry bulk, is also needed. Its number is 
 How the limits are applied. These are working rules that the owner has not reviewed:
 
 - The 3,000 NOK counts the price paid at the ask, minus the bid received, plus the fees to open and close. A trade that does not fit is skipped, never rounded up.
-- Early exercise of a sold call can add a dividend on top of that amount. This is why the check before each ex-dividend date matters.
+- The 3% is the planned maximum, not a hard ceiling. Early exercise of a sold call can add a dividend on top of it. The dividend rule below makes that less likely but cannot rule it out.
 - Fees are assumed to be $2 per contract each way, or $8 for a spread opened and closed. Saxo Norway's price page shows USD 2.00 at its entry tier but does not state the unit, so "per contract" is an assumption.
-- A trade is skipped if its estimated total cost is more than a third of the spread's middle price, halfway between bid and ask. Total cost is the gap between bid and ask on both options plus all fees. This cut-off is a judgement.
+- A trade is skipped if its estimated total cost is more than a third of the spread's middle price, halfway between bid and ask. Total cost is the gap between bid and ask on both options at entry, counted once for opening and closing together, plus all fees. This cut-off is a judgement.
 
 At this size, trading costs are the main obstacle. If the gap between bid and ask is $0.15 to $0.30 per option, they come to 19 to 34% of the middle price for a spread of about $200, such as Frontline $50/$55. Cheaper spreads cost relatively more: 28 to 51% at about $134. More expensive ones cost less: 11 to 19% at about $354. The real gaps are not known yet, so every paper trade records them. The $50/$60 Frontline spread in the table below costs more than 3,000 NOK for one contract at about 9.9 NOK to the dollar, so the account needs narrower spreads or cheaper shares.
+
+### The dividend rule
+
+Someone who holds the call we sold gains from exercising it early roughly when the dividend is larger than the time value left in the option. Time value is the option's bid minus the amount it is in the money. This rule is proposed and the owner has not reviewed it:
+
+- Check every spread two trading days before the ex-dividend date, and again on the last trading day before it.
+- If the sold call is in the money, close the whole spread by the end of that last day, unless the sold call's time value is more than twice the declared dividend. Without a usable quote, treat the time value as zero. The factor of two is a chosen safety margin, not a tested number.
+- Never close only one half of a spread.
+- Between the announcement of a dividend and its ex-dividend date, never open a spread whose sold call is already in the money.
+- If a sold call is exercised anyway, the owner is told the same day and no agent acts on it. Paper trading books the dividend as a loss.
+
+A holder can still exercise when it does not pay, and a dividend can be announced at short notice.
 
 ### Three, six or nine months?
 
