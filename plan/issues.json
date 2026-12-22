@@ -1,0 +1,138 @@
+{
+ "milestones": [
+  "1. Shipping macro board",
+  "2. Shipping research",
+  "3. Frontline options",
+  "4. Risk",
+  "5. Fund desk and agents",
+  "6. Paper trading",
+  "7. Later"
+ ],
+ "issues": [
+  {
+   "m": 1,
+   "title": "Guardrails: make real orders impossible",
+   "body": "Comes before any code that talks to a broker.\n\n- [ ] Paper trades only go to a log\n- [ ] Only Saxo's simulation address is accepted, and the live address is refused\n- [ ] Test: a live order, a loan, a naked call and an uncovered short are each refused\n- [ ] Automatic check that fails if live-order code or a key is added\n- [ ] The checks run on every pull request"
+  },
+  {
+   "m": 1,
+   "title": "Collect the shipping and macro data",
+   "body": "One script that downloads and updates everything on the macro map in the README.\n\n- [ ] Shares: Oslo and New York shipping companies, grouped into tankers, dry bulk, containers and gas\n- [ ] Forces: freight funds, oil, copper, iron ore, Chinese and US shares, dollar, interest rates, VIX, oil volatility\n- [ ] IMF PortWatch ship counts, credited as the terms require\n- [ ] Finanstilsynet short positions\n- [ ] Test: no gaps, no duplicate days, dates in order, stale series are reported"
+  },
+  {
+   "m": 1,
+   "title": "Measure how each force moves each shipping segment",
+   "body": "Build on the first figures in the README.\n\n- [ ] Rolling exposure of each segment to each force, with its uncertainty\n- [ ] Split each month's move into market, freight and company-specific\n- [ ] Show where a relationship has changed over time"
+  },
+  {
+   "m": 1,
+   "title": "Build the shipping macro board page",
+   "body": "The first thing worth showing.\n\n- [ ] Every force on the map: level, change this month, how unusual that is\n- [ ] How tankers, dry bulk, containers and gas reacted\n- [ ] Ship traffic through Hormuz, Suez, Bab el-Mandeb, Panama and the Cape\n- [ ] Date of the newest data beside every figure\n- [ ] Works on a phone, light and dark"
+  },
+  {
+   "m": 1,
+   "title": "Find a free source for the number of ships",
+   "body": "New orders, deliveries and scrapping by ship type. This is the largest gap on the macro map.\n\n- [ ] Check company reports and public agencies\n- [ ] Record history, update frequency and terms of use\n- [ ] Close with a clear no if none exists"
+  },
+  {
+   "m": 2,
+   "title": "Write down and test the macro ideas",
+   "body": "Each idea is written here before its first run, with its rule, holding period and cost.\n\n- [ ] Long-distance shocks: what happens in the 1, 3 and 6 months after ship traffic is rerouted\n- [ ] Freight fund rises while the shares do not\n- [ ] Large changes in short positions\n- [ ] Compare each with simply holding the same shares\n- [ ] Count every idea tried and report all of them"
+  },
+  {
+   "m": 2,
+   "title": "Test relative value between shipping companies",
+   "body": "Similar companies that drift apart, such as two tanker owners.\n\n- [ ] Pairs chosen on one year of data and traded in the following months\n- [ ] Entry, exit and stop levels fixed before the first run\n- [ ] Account for the number of pairs tried\n- [ ] Results after costs, including borrowing shares"
+  },
+  {
+   "m": 3,
+   "title": "Confirm option history for Frontline and other shipping companies",
+   "body": "QuantConnect's free plan for the long study, ThetaData or Massive for local work.\n\n- [ ] Run the check script on QuantConnect: FRO, STNG, INSW, DHT, TNK, SBLK and ZIM, including expired contracts\n- [ ] Compare ThetaData and Massive for Frontline: history, expired contracts, bid and ask\n- [ ] Take only summary results out of QuantConnect, never its prices\n- [ ] Keep raw data and keys out of the repository\n- [ ] Compare ten prices with SaxoTrader by hand"
+  },
+  {
+   "m": 3,
+   "title": "Price American options with dividends",
+   "body": "Frontline options can be exercised early, and its dividends are large and irregular.\n\n- [ ] Finite-difference solver and binomial tree\n- [ ] Dated cash dividends\n- [ ] Test: the two methods agree, and an American call without dividends equals the European one\n- [ ] Offer it in the options screen"
+  },
+  {
+   "m": 3,
+   "title": "Work out implied volatility from real option prices",
+   "body": "Replaces the earlier plan to estimate option prices from the VIX.\n\n- [ ] Implied volatility by strike and expiry for each day\n- [ ] Drop contracts that did not trade that day\n- [ ] Compare with how much the share moved afterwards"
+  },
+  {
+   "m": 3,
+   "title": "Compare three, six and nine month positions",
+   "body": "Repeat the README's modelled comparison with real prices, on QuantConnect if it has the data.\n\n- [ ] Buy at each monthly expiry, hold for one, two and three months\n- [ ] Single calls and puts, and spreads\n- [ ] Buy at the ask and sell at the bid, with Saxo's fees and dividends included\n- [ ] Own rule for early exercise of sold options before ex-dividend dates\n- [ ] Result as a share of the maximum loss, with the number of trades\n- [ ] Rules fixed before the first run, and the last years kept aside for one final check"
+  },
+  {
+   "m": 4,
+   "title": "Enforce the trading rules in code",
+   "body": "No agent can override these.\n\n- [ ] Reject any position without a known maximum loss\n- [ ] Maximum loss per position and per month, set by the owner\n- [ ] Maximum exposure per segment\n- [ ] Warn before ex-dividend dates when a sold option could be exercised\n- [ ] Test: a naked call and an uncovered short are both rejected"
+  },
+  {
+   "m": 4,
+   "title": "Value at Risk and expected shortfall",
+   "body": "On current positions, with options fully revalued.\n\n- [ ] Historical and Monte Carlo\n- [ ] Check against what happened: count of days beyond VaR, with the Kupiec test"
+  },
+  {
+   "m": 4,
+   "title": "Stress tests for shipping",
+   "body": "Replay on the current book.\n\n- [ ] 2008, 2020, the Red Sea from December 2023, Hormuz from March 2026\n- [ ] Custom shock to freight, oil, the market and volatility"
+  },
+  {
+   "m": 4,
+   "title": "Liquidity and the cost of getting out",
+   "body": "- [ ] Average daily volume for each share\n- [ ] Bid and ask gap for the options we use, checked in SaxoTrader\n- [ ] Days and cost to close every position"
+  },
+  {
+   "m": 4,
+   "title": "Test the US hedge for Oslo shares",
+   "body": "First figures: the hedge halved losses in Oslo's ten worst weeks since 2009 but cut the yearly return from 12.9% to 3.5%, and it has worked less well since 2020.\n\n- [ ] Repeat for the shipping shares only\n- [ ] Compare a short index position with buying index puts\n- [ ] Decide when it is switched on"
+  },
+  {
+   "m": 5,
+   "title": "Decide how much goes into each position",
+   "body": "Size positions by their maximum loss and by how much they move together.\n\n- [ ] Equal risk as the starting point\n- [ ] Compare with mean-variance\n- [ ] No single segment above its limit"
+  },
+  {
+   "m": 5,
+   "title": "Combine everything into one book",
+   "body": "- [ ] Daily value with cash, dividends and costs\n- [ ] Separate Saxo and Nordnet accounts, with cover only inside Saxo\n- [ ] Test: the parts add up to the total every day"
+  },
+  {
+   "m": 5,
+   "title": "Create the fund's agents",
+   "body": "One file per role in `.claude/agents/`, following the table in the README.\n\n- [ ] Researcher, options and quant analyst, historian, risk officer, investment chief\n- [ ] Each has a fixed output format\n- [ ] The risk officer runs the limit code and cannot edit it\n- [ ] Trial run on one past expiry, using only data from before that date"
+  },
+  {
+   "m": 5,
+   "title": "Fund desk page",
+   "body": "Pick a date and see the positions, the reason for each, the arguments against, results and risk.\n\n- [ ] Nothing after the chosen date is visible\n- [ ] Links to the options screen and the macro board\n- [ ] Works on a phone, light and dark"
+  },
+  {
+   "m": 6,
+   "title": "Run the monthly paper trading cycle",
+   "body": "Twelve expiries, one year.\n\n- [ ] Decisions saved before the outcome is known, never edited afterwards\n- [ ] Each result recorded beside the reason for the trade\n- [ ] Compared with simply holding shipping shares\n- [ ] Review after six and twelve expiries"
+  },
+  {
+   "m": 7,
+   "title": "Monte Carlo pricer for barrier and Asian options",
+   "body": "- [ ] Seeded paths, with an error estimate beside every price\n- [ ] Variance reduction\n- [ ] Test: the barrier price matches its closed formula"
+  },
+  {
+   "m": 7,
+   "title": "Structured product: autocallable note",
+   "body": "A note that repays early with a coupon if the index is high enough on set dates, and loses money below a barrier at the end.\n\n- [ ] Price by Monte Carlo\n- [ ] Show how the value splits between coupon, early repayment and capital at risk\n- [ ] Test: with one date and no barrier it matches a closed formula"
+  },
+  {
+   "m": 7,
+   "title": "Interest rate swaps",
+   "body": "- [ ] Discount curve, fair swap rate, value and sensitivity to a 0.01 point move\n- [ ] Vasicek short-rate model for future scenarios\n- [ ] Test: a swap at the fair rate is worth zero"
+  },
+  {
+   "m": 7,
+   "title": "Counterparty credit adjustment on swaps",
+   "body": "Needs the swap issue in milestone 2.\n\n- [ ] Expected exposure over the life of the swap\n- [ ] CVA and DVA from default probability and recovery\n- [ ] Effect of posting collateral"
+  }
+ ]
+}

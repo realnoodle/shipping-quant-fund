@@ -1,0 +1,6 @@
+node_modules/
+.env
+.DS_Store
+# Downloaded third-party data is never committed
+data/raw/
+data/market.csv

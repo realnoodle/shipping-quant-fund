@@ -1,0 +1,72 @@
+// Strategy catalogue. Legs: sign, optional quantity, C/P/S (call, put, 100 shares), optional f (later expiry),
+// then the default strike as a % distance from the stock price. Strikes are lettered A, B, C, D from low to high.
+// View: up, down, flat (wants the stock to stay put), move (wants a big move either way).
+const STRATEGIES = [
+["Long Call","Novice","Basic","up","+C0","The right to buy the stock at A. You pay the premium, profit from a rise, and can never lose more than you paid."],
+["Long Put","Novice","Basic","down","+P0","The right to sell the stock at A. It gains as the stock falls, and the premium is the most you can lose."],
+["Covered Call","Novice","Income","up","+S -C5","You own the shares and sell someone the right to buy them at A. The premium is income now, in exchange for giving up any rise above A."],
+["Cash-Secured Put","Novice","Income","up","-P-5","You are paid to promise to buy the shares at A, with the cash set aside to do it. Suits someone happy to own the stock at that price."],
+["Protective Put","Novice","Other","up","+S +P-5","Shares plus insurance. The put sets a floor under your loss at A, and the premium is what the insurance costs."],
+["Bull Put Spread","Intermediate","Credit spreads","up","+P-10 -P-5","Sell a put and buy a cheaper one below it. You keep the credit if the stock stays above B, and the lower put caps the damage."],
+["Bear Call Spread","Intermediate","Credit spreads","down","-C5 +C10","Sell a call and buy a cheaper one above it. You keep the credit if the stock stays below A, and the higher call caps the damage."],
+["Bull Call Spread","Intermediate","Debit spreads","up","+C0 -C10","Buy a call and pay for part of it by selling a higher one. Cheaper than a call alone, but the profit stops growing at B."],
+["Bear Put Spread","Intermediate","Debit spreads","down","-P-10 +P0","Buy a put and pay for part of it by selling a lower one. Cheaper than a put alone, but the profit stops growing at A."],
+["Iron Butterfly","Intermediate","Neutral","flat","+P-10 -P0 -C0 +C10","Sell a call and a put at the same strike and buy protection on both sides. Best if the stock finishes exactly at B."],
+["Iron Condor","Intermediate","Neutral","flat","+P-15 -P-10 -C10 +C15","A put spread below and a call spread above. You keep the full credit if the stock finishes anywhere between B and C."],
+["Long Put Butterfly","Intermediate","Neutral","flat","+P-10 -2P0 +P10","A cheap bet, built from puts, that the stock finishes close to B. Both the cost and the payoff are capped."],
+["Long Call Butterfly","Intermediate","Neutral","flat","+C-10 -2C0 +C10","A cheap bet, built from calls, that the stock finishes close to B. Both the cost and the payoff are capped."],
+["Calendar Call Spread","Intermediate","Calendar spreads","flat","-C0 +Cf0","Sell a near call and own a later one at the same strike. The near one loses time value faster, which is where the profit comes from."],
+["Calendar Put Spread","Intermediate","Calendar spreads","flat","-P0 +Pf0","Sell a near put and own a later one at the same strike. The near one loses time value faster, which is where the profit comes from."],
+["Diagonal Call Spread","Intermediate","Calendar spreads","up","+Cf-5 -C5","Own a later call below the price and sell a near one above it. Behaves like a covered call with far less money down."],
+["Diagonal Put Spread","Intermediate","Calendar spreads","down","-P-5 +Pf5","Own a later put above the price and sell a near one below it. Gains from a slow fall while the near put decays."],
+["Inverse Iron Butterfly","Intermediate","Directional","move","-P-10 +P0 +C0 -C10","Buy a call and a put at B and sell the outer strikes to cut the cost. Pays if the stock moves clearly in either direction."],
+["Inverse Iron Condor","Intermediate","Directional","move","-P-10 +P-5 +C5 -C10","Buy a put below and a call above, and sell further out to cut the cost. Needs a move past B or C to pay."],
+["Short Put Butterfly","Intermediate","Directional","move","-P-10 +2P0 -P10","The mirror image of a put butterfly. Collect a small credit and keep it if the stock ends well away from B."],
+["Short Call Butterfly","Intermediate","Directional","move","-C-10 +2C0 -C10","The mirror image of a call butterfly. Collect a small credit and keep it if the stock ends well away from B."],
+["Straddle","Intermediate","Directional","move","+C0 +P0","Buy a call and a put at the same strike. Direction does not matter, but the move has to be larger than both premiums."],
+["Strangle","Intermediate","Directional","move","+P-5 +C5","Like a straddle with the strikes set apart. Cheaper, but the stock has to travel further before it pays."],
+["Collar","Intermediate","Other","up","+S +P-5 -C5","Own the shares, buy a put as a floor and sell a call to pay for it. Both your loss and your gain are fenced in."],
+["Short Put","Advanced","Naked","up","-P-5","Sell a put without setting the cash aside. You keep the premium if the stock stays above A, and the loss runs all the way to zero if it does not."],
+["Short Call","Advanced","Naked","down","-C5","Sell a call without owning the shares. You keep the premium if the stock stays below A, but there is no ceiling on the loss."],
+["Short Straddle","Advanced","Neutral","flat","-C0 -P0","Sell a call and a put at the same strike. The largest premium for a quiet market, with open-ended risk if it is not quiet."],
+["Short Strangle","Advanced","Neutral","flat","-P-10 -C10","Sell a put below and a call above. A wide zone where you keep the premium, with open-ended risk outside it."],
+["Long Call Condor","Advanced","Neutral","flat","+C-10 -C-5 -C5 +C10","A call butterfly with a flat top. Pays the maximum if the stock finishes anywhere between B and C."],
+["Long Put Condor","Advanced","Neutral","flat","+P-10 -P-5 -P5 +P10","A put butterfly with a flat top. Pays the maximum if the stock finishes anywhere between B and C."],
+["Call Ratio Backspread","Advanced","Ratio spreads","up","-C0 +2C5","Sell one call to help pay for two higher ones. Open-ended profit on a strong rise, with the worst result at B."],
+["Put Broken Wing","Advanced","Ratio spreads","up","+P-15 -2P-5 +P0","A put butterfly with the lower wing pushed further out. Costs little or nothing if the stock rises, and all the risk sits below."],
+["Inverse Call Broken Wing","Advanced","Ratio spreads","up","-C0 +2C5 -C15","The mirror image of a call broken wing. Its best result comes from a strong rise past C, and its worst is at B."],
+["Put Ratio Backspread","Advanced","Ratio spreads","down","+2P-5 -P0","Sell one put to help pay for two lower ones. Large profit on a sharp fall, with the worst result at A."],
+["Call Broken Wing","Advanced","Ratio spreads","down","+C0 -2C5 +C15","A call butterfly with the upper wing pushed further out. Costs little or nothing if the stock falls, and all the risk sits above."],
+["Inverse Put Broken Wing","Advanced","Ratio spreads","down","-P-15 +2P-5 -P0","The mirror image of a put broken wing. Its best result comes from a sharp fall past A, and its worst is at B."],
+["Covered Short Straddle","Advanced","Income","up","+S -C0 -P0","Own the shares and sell both a call and a put at A. Double the premium, but below A you lose on the shares and the put together."],
+["Covered Short Strangle","Advanced","Income","up","+S -P-5 -C5","A covered call plus a short put below it. More income, and you end up owning twice the shares if the stock drops."],
+["Short Call Condor","Advanced","Directional","move","-C-10 +C-5 +C5 -C10","The mirror image of a call condor. Keep a small credit if the stock ends outside A or D."],
+["Short Put Condor","Advanced","Directional","move","-P-10 +P-5 +P5 -P10","The mirror image of a put condor. Keep a small credit if the stock ends outside A or D."],
+["Bull Call Ladder","Advanced","Ladders","flat","+C0 -C5 -C10","A bull call spread with one more call sold above to cut the cost. Best between B and C, and open-ended risk on a big rally."],
+["Bear Call Ladder","Advanced","Ladders","move","-C0 +C5 +C10","Sell one call and buy two higher ones at different strikes. Open-ended profit on a big rally, with the worst result between B and C."],
+["Bull Put Ladder","Advanced","Ladders","move","+P-10 +P-5 -P0","Sell one put and buy two lower ones at different strikes. Large profit on a collapse, with the worst result between A and B."],
+["Bear Put Ladder","Advanced","Ladders","flat","-P-10 -P-5 +P0","A bear put spread with one more put sold below to cut the cost. Best between A and B, with heavy risk in a collapse."],
+["Jade Lizard","Advanced","Other","up","-P-5 -C5 +C7","A short put plus a small call spread. If the credit is larger than the call spread is wide, there is no risk at all on the upside."],
+["Reverse Jade Lizard","Advanced","Other","down","+P-7 -P-5 -C5","A short call plus a small put spread. If the credit is larger than the put spread is wide, there is no risk at all on the downside."],
+["Call Ratio Spread","Expert","Ratio spreads","up","+C0 -2C5","Buy one call and sell two higher ones. Best if the stock drifts up to B and stops, with open-ended risk beyond."],
+["Put Ratio Spread","Expert","Ratio spreads","down","-2P-5 +P0","Buy one put and sell two lower ones. Best if the stock slips to A and stops, with heavy risk below."],
+["Long Synthetic Future","Expert","Synthetic","up","+C0 -P0","A long call and a short put at the same strike behave just like owning the stock, for very little money up front."],
+["Short Synthetic Future","Expert","Synthetic","down","-C0 +P0","A short call and a long put at the same strike behave just like shorting the stock, with the same open-ended risk."],
+["Synthetic Put","Expert","Synthetic","down","-S +C0","Short shares plus a call as protection. The result is the same shape as simply owning a put."],
+["Long Combo","Expert","Arbitrage","up","-P-5 +C5","Sell a put below and use the money to buy a call above. Costs almost nothing, and nothing much happens between the strikes."],
+["Short Combo","Expert","Arbitrage","down","+P-5 -C5","Sell a call above and use the money to buy a put below. Costs almost nothing, with open-ended risk on a rally."],
+["Strip","Expert","Other","down","+C0 +2P0","A straddle with an extra put. Pays on a move either way, and twice as fast on the way down."],
+["Strap","Expert","Other","up","+2C0 +P0","A straddle with an extra call. Pays on a move either way, and twice as fast on the way up."],
+["Guts","Expert","Other","move","+C-5 +P5","A strangle built from options that are already in the money. Costs more up front, but some of that value always comes back."],
+["Short Guts","Expert","Other","flat","-C-5 -P5","Sell a call and a put that are both already in the money. Profits if the stock stays between the strikes, with open-ended risk outside."],
+["Double Diagonal","Expert","Other","flat","+Pf-10 -P-5 -C5 +Cf10","Sell a near strangle and own a wider, later one. Earns from the near options decaying faster while the later ones protect you."]
+].map(([name, level, group, view, code, about]) => {
+  const raw = [...code.matchAll(/([+-])(\d?)([CPS])(f?)(-?\d+)?/g)].map(m => ({
+    q: (m[1] === "+" ? 1 : -1) * (+m[2] || 1), type: m[3], far: !!m[4], off: m[5] === undefined ? null : +m[5]
+  }));
+  const offs = [...new Set(raw.filter(l => l.type !== "S").map(l => l.off))].sort((a, b) => a - b);
+  for (const l of raw) if (l.type !== "S") l.k = "ABCD"[offs.indexOf(l.off)];
+  return { id: name.toLowerCase().replace(/[^a-z]+/g, "-"), name, level, group, view, about, legs: raw,
+    offs: Object.fromEntries(offs.map((o, i) => ["ABCD"[i], o])) };
+});
+if (typeof module !== "undefined") module.exports = { STRATEGIES };

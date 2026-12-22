@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Options lab</title>
+<meta name="claude:search" content="An options strategy calculator covering 58 strategies from long calls to double diagonals. Pick a strategy, set price, volatility, expiry and strikes, and see the payoff chart, chance of profit, maximum loss, Greeks, scenario grid and every formula worked through with your numbers. Steel grey and black with blue for profit and red for loss. Similar to an options profit calculator or strategy builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#101315,#eef1f3);--soft:light-dark(#4c565e,#a9b4bc);--line:light-dark(#c3cbd1,#39424a);--field:light-dark(#eef1f3,#2a3138);--win:light-dark(#1f5fd6,#4d8df0);--loss:light-dark(#e0281c,#ec5a4c);--side:light-dark(#101315,#0c0e10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4vw,46px)}h2{font-size:26px}h3{font-size:17px}p{margin:0;max-width:68ch}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);align-items:start}
+nav{background:var(--side);color:#eef1f3;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:22px 0 0}
+nav>div{padding:0 20px}nav b{font:600 20px "Inter Tight",sans-serif}
+#open{display:none}
+#find{width:100%;height:44px;margin:14px 0 10px;padding:0 12px;border:1px solid #4a545c;border-radius:6px;background:#1d2226}
+#find::placeholder{color:#a9b4bc}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:14px!important}
+.views button{min-height:44px;font-size:14px;text-align:left;padding:0 10px;border:1px solid #4a545c;border-radius:6px;background:none}
+.views button[aria-pressed=true]{background:#eef1f3;color:#101315}
+#list{overflow-y:auto;flex:1;padding:0 0 24px;border-top:1px solid #333b42}
+#list h2{font-size:17px;padding:20px 20px 0}#list h3{font:400 14px Inter,sans-serif;color:#a9b4bc;padding:12px 20px 2px}
+#list button{display:flex;gap:10px;width:100%;min-height:38px;align-items:center;padding:4px 20px;border:0;background:none;text-align:left;font-size:15px}
+#list button:hover{background:#1d2226}#list button[aria-current=true]{background:#eef1f3;color:#101315;font-weight:600}
+#list i{font-style:normal;width:18px;text-align:center;flex:none}
+#list p{padding:20px;color:#a9b4bc}
+main{padding:clamp(18px,2.6vw,36px);display:grid;gap:clamp(18px,2.2vw,28px);max-width:1280px;width:100%}
+.head{display:grid;gap:10px}.tags{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:500;font-size:15px}
+.panel{background:var(--panel);padding:clamp(16px,2vw,26px);border-radius:4px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-bottom:18px}
+.nums span{display:block;font-size:14px;color:var(--soft)}.nums .big{font-size:clamp(22px,2.7vw,36px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:3px 0}
+.nums small{font-size:13px;color:var(--soft);display:block;line-height:1.35}
+#plot{position:relative}#plot svg{display:block;width:100%;height:440px;touch-action:pan-y}
+svg text{font:13px Inter,sans-serif;fill:var(--soft)}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.45;padding:8px 11px;border-radius:4px;width:188px;display:none}
+#tip b{display:block;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--soft);padding-bottom:6px}.key svg{width:26px;height:10px;vertical-align:middle;margin-right:6px}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;font-size:15px;padding-top:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;margin-top:16px}
+label{font-size:14px;color:var(--soft);display:block}
+label input:not([type=checkbox]),td input{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+td input{margin:0;max-width:120px}
+input[aria-invalid=true]{border:2px solid var(--loss)!important}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;color:var(--ink);font-size:16px}.check input{width:20px;height:20px;accent-color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:none;font-weight:500}
+.note{color:var(--soft);font-size:15px;margin-top:10px}.warn{border:2px solid var(--loss);padding:10px 14px;margin-top:14px;border-radius:4px}.warn:empty{display:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:500;color:var(--soft);text-align:left;font-size:14px}th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.2vw,28px);align-items:stretch}
+#risk{display:grid;margin-top:12px}#risk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:11px 0;border-top:1px solid var(--line)}#risk b{font:600 20px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}#risk small{grid-column:1/-1;color:var(--soft);font-size:14px}
+#watch{margin:14px 0 0;padding-left:20px;display:grid;gap:10px}
+#grid{margin-top:14px;font-size:14px}#grid td,#grid th{text-align:right;padding:8px 10px;border:1px solid var(--panel);white-space:nowrap}#grid td{color:var(--ink)}#grid .now{font-weight:600;color:var(--ink)}
+.f{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 24px;padding:16px 0;border-top:1px solid var(--line)}.f:first-child{border:0}
+.m{font:19px/1.5 "STIX Two Text","Times New Roman",serif;overflow-wrap:anywhere}.m+.m{color:var(--soft);font-size:17px}.f p{font-size:15px;color:var(--soft);margin-top:4px}.m b{color:var(--ink);font-weight:600}
+sub,sup{font-size:.7em;line-height:0}
+#rank{display:grid;margin-top:12px}#rank .r{display:grid;grid-template-columns:200px minmax(80px,1fr) 130px 130px;gap:14px;align-items:center;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+#rank button{border:0;background:none;text-align:left;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}#rank .me button{font-weight:600;text-decoration:none}
+.bar{display:flex;align-items:center;gap:8px}.bar i{height:12px;background:var(--win);border-radius:0 3px 3px 0}#rank .h{color:var(--soft);font-size:14px;padding-bottom:6px;border:0}
+@media(max-width:1000px){.app{display:block}nav{position:static;height:auto;padding:14px 0}#open{display:block;color:#eef1f3;border-color:#eef1f3}nav .body{display:none}nav.on .body{display:block}nav.on #list{max-height:55vh}main{padding-inline:16px}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:1fr 1fr}.f{grid-template-columns:minmax(0,1fr)}#rank .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding-bottom:8px}#rank .h{display:none}#rank .r>span::before{content:attr(data-l) " ";color:var(--soft)}#plot svg{height:380px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;align-items:center;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);width:8.5em;flex:none;color:var(--soft);font-size:14px}}
+</style></head><body>
+<div class="app">
+<nav id="nav" aria-label="Strategies"><div class="row"><b>Options lab</b><button class="btn" id="open" aria-expanded="false">Choose strategy</button></div>
+<div class="body"><input id="find" type="search" placeholder="Search strategies" aria-label="Search strategies"></div>
+<div class="body views" id="views" aria-label="What do you expect?"></div><div class="body" id="list" style="padding-inline:0"></div></nav>
+<main>
+<header class="head"><h1 id="name"></h1><div class="tags" id="tags"></div><p id="about"></p></header>
+<section class="panel" aria-label="Payoff and probability"><div class="nums" id="nums"></div>
+<div class="key" id="key"></div>
+<div id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Profit and loss by stock price, with the probability of each price below"></svg><div id="tip"></div></div>
+<div class="slide"><label for="ahead" id="aheadL"></label><input type="range" id="ahead" min="0" value="0"></div></section>
+
+<section class="panel"><div class="row"><h2>Set up the trade</h2><button class="btn" id="reset">Reset to example</button></div>
+<div class="fields" id="market"></div>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Position<th>Strike<th>Expires<th>Premium per share<th>Implied volatility</thead><tbody id="legs"></tbody></table></div>
+<p class="note">Premiums start at the model price. Type over them with real quotes and the volatility, risk and probabilities follow. Clear a field to go back to the model.</p>
+<label class="check"><input type="checkbox" id="own">Use my own forecast for the stock</label>
+<div class="fields" id="view" hidden style="margin-top:4px"></div>
+<div class="warn" id="warn" role="status"></div></section>
+
+<div class="two"><section class="panel"><h2>Probability and loss</h2><div id="risk"></div></section>
+<section class="panel"><h2>What moves the position today</h2><div class="scroll" style="margin-top:12px"><table><tbody id="greeks"></tbody></table></div><ul id="watch"></ul></section></div>
+
+<section class="panel"><h2>Profit or loss by price and date</h2><div class="scroll"><table id="grid"></table></div></section>
+
+<section class="panel"><h2>The formulas, with your numbers</h2><p class="note">Per share. <span class="m" style="font-size:17px"><i>S</i></span> is the stock price at expiry and A to D are the strikes, low to high.</p><div id="forms" style="margin-top:8px"></div></section>
+
+<section class="panel"><h2>How each option is priced</h2><div id="model" style="margin-top:8px"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Option<th>d₁<th>d₂<th>Model price<th>Delta<th>Gamma<th>Theta a day<th>Vega<th>Chance in the money</thead><tbody id="legmath"></tbody></table></div></section>
+
+<section class="panel"><h2 id="rankT"></h2><p class="note">Same stock, volatility and expiry, with each strategy's example strikes at model prices. A high chance of profit usually comes with a small gain and a large loss.</p><div id="rank"></div></section>
+
+<section class="panel"><h2>What this model leaves out</h2><p class="note">Prices use Black-Scholes-Merton: one volatility for all strikes, a constant interest rate, exercise only at expiry and steady dividends. Real stock options can often be exercised early, real markets jump more than the model expects, and fees, tax, margin interest and bid-ask spreads are not included. The opening numbers are an example, not a live quote. This is for learning and analysis, not advice.</p></section>
+</main></div>
+<script src="options-strategies.js"></script><script src="options-engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i),VIEW={up:["↗","Rise"],down:["↘","Fall"],flat:["→","Stay put"],move:["↕","Big move"]};
+const FIELDS=[["S","Stock price",.01,1e6],["iv","Volatility, % a year",1,400],["days","Days to expiry",1,1500],["far","Later expiry, days",2,3000],["r","Interest rate, %",-5,50],["q","Dividend yield, %",0,50],["n","Contracts",1,1e5],["size","Shares per contract",1,1e5]];
+const OWN=[["mu","Price growth, % a year",-300,300],["vol","Volatility I expect, %",1,400]];
+const fresh=()=>({S:100,iv:30,days:45,far:75,r:4,q:0,n:1,size:100,own:false,mu:4,vol:30,ahead:0,strikes:{},prem:{},id:"bull-call-spread",filter:""});
+let s=fresh(),a,mult,geo;
+const f=(x,d=2)=>(Object.is(x,-0)||Math.abs(x)<.5*10**-d?0:x).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−");
+const cash=x=>x===Infinity?"Unlimited":x===-Infinity?"Unlimited":f(x,Math.abs(x)<1000?2:0),sg=x=>(x>.005?"+":"")+cash(x),pc=x=>x>0&&x<.001?"<0.1%":x<1&&x>.999?">99.9%":f(x*100,1)+"%";
+const num=x=>String(+x.toFixed(4)),V=t=>`<i>${t}</i>`;
+const sideOf=l=>(l.q>0?"Buy ":"Sell ")+(l.type==="S"?"shares":(Math.abs(l.q)>1?Math.abs(l.q)+" ":"")+(l.type==="C"?"call":"put")+(Math.abs(l.q)>1?"s":""));
+const save=()=>{try{localStorage.setItem("options-lab",JSON.stringify(s))}catch{}};
+// symbols for formulas
+const T0=`<i>S</i><sub>0</sub>`,NAME={S0:T0,debit:"debit",credit:"credit",div:"dividends"};
+const RANK=["D","C","B","A","S0","div","debit","credit"];
+// where on the price axis the best or worst result happens
+function where(e){if(a.multi)return"with the stock near "+f(e.x);const k=[0,...new Set(Object.values(a.K))].sort((p,q)=>p-q),hit=k.map(x=>Math.abs(a.pnl(x)-e.y)<1e-6),o=[],n=k.length;
+ for(let i=0;i<n;i++){if(!hit[i])continue;let j=i;while(j+1<n&&hit[j+1])j++;const end=j===n-1&&!a.slopeUp;
+  o.push(i===0?(end?"at any price":j?`at ${f(k[j])} or lower`:"if the stock goes to zero"):end?`at ${f(k[i])} or higher`:j>i?`from ${f(k[i])} to ${f(k[j])}`:`at exactly ${f(k[i])}`);i=j}return o.join(", or ")}
+function lin(v,numbers){const t=Object.entries(v).filter(([,c])=>Math.abs(c)>1e-9).sort((p,q)=>(q[1]>0)-(p[1]>0)||RANK.indexOf(p[0])-RANK.indexOf(q[0]));
+ return t.map(([k,c],i)=>{const m=Math.abs(c),x=numbers?f(a.sym[k]):NAME[k]||k;return(c<0?(i?" − ":"−"):i?" + ":"")+(m!==1?num(m)+(numbers?" × ":" "):"")+x}).join("")||"0"}
+const F=(t,rows,note="")=>`<div class="f"><h3>${t}</h3><div>${rows.map(x=>`<div class="m">${x}</div>`).join("")}${note&&`<p>${note}</p>`}</div></div>`;
+
+function list(){const q=$("find").value.trim().toLowerCase();let L="",G="",h="";
+ for(const x of STRATEGIES){if((s.filter&&x.view!==s.filter)||!(x.name+" "+x.group).toLowerCase().includes(q))continue;
+  if(x.level!==L){h+=`<h2>${L=x.level}</h2>`;G=""}if(x.group!==G)h+=`<h3>${G=x.group}</h3>`;
+  h+=`<button data-id="${x.id}" ${x.id===s.id?'aria-current="true"':""}><i aria-label="${VIEW[x.view][1]}">${VIEW[x.view][0]}</i>${x.name}</button>`}
+ $("list").innerHTML=h||"<p>No strategy matches. Try another word or clear the filter.</p>";
+ $("views").innerHTML=Object.entries(VIEW).map(([k,[i,t]])=>`<button data-v="${k}" aria-pressed="${s.filter===k}">${i} ${t}</button>`).join("")}
+const inputs=(L)=>L.map(([k,t,lo,hi])=>`<label id="w-${k}">${t}<input id="${k}" type="number" inputmode="decimal" step="any" min="${lo}" max="${hi}"></label>`).join("");
+$("market").innerHTML=inputs(FIELDS);$("view").innerHTML=inputs(OWN);
+
+function legRows(){$("legs").innerHTML=a.legs.map(l=>l.type==="S"?`<tr><td data-l="Position"><b>${sideOf(l)}</b></td><td data-l="Strike">none</td><td data-l="Expires">never</td><td data-l="Price">${f(s.S)}</td><td data-l="Implied vol.">none</td></tr>`:
+ `<tr><td data-l="Position"><b>${sideOf(l)}</b></td><td data-l="Strike ${l.k}"><span style="display:flex;gap:8px;align-items:center">${l.k}<input id="k${l.i}" data-k="${l.k}" aria-label="Strike ${l.k}" type="number" step="any" inputmode="decimal"></span></td><td data-l="Expires" id="e${l.i}"></td><td data-l="Premium"><input id="p${l.i}" data-p="${l.i}" aria-label="Premium for ${sideOf(l)} at ${l.k}" type="number" min="0" step="any" inputmode="decimal"></td><td data-l="Implied vol." id="v${l.i}"></td></tr>`).join("")}
+function put(e,v){if(e&&e!==document.activeElement){e.value=v;e.removeAttribute("aria-invalid")}}
+
+function draw(rebuild){
+ const st=STRATEGIES.find(x=>x.id===s.id)||STRATEGIES[0];s.id=st.id;if(s.far<=s.days)s.far=s.days+30;s.ahead=Math.min(s.ahead,s.days);
+ a=analyse(st,s);mult=s.size*s.n;if(rebuild)legRows();
+ for(const[k]of[...FIELDS,...OWN])put($(k),s[k]);$("own").checked=s.own;$("view").hidden=!s.own;$("w-far").hidden=!a.multi;
+ for(const l of a.opts){put($("k"+l.i),num(l.K));put($("p"+l.i),num(+l.prem.toFixed(l.prem<.1?4:2)));$("e"+l.i).textContent=(l.far?s.far:s.days)+" days";$("v"+l.i).textContent=f(l.v*100,1)+"%"+(l.own?" from your premium":"")}
+ $("warn").textContent=a.warn.join(" ");
+ $("name").textContent=st.name;$("about").textContent=st.about;
+ const up=a.best.y===Infinity,dn=a.worst.y===-Infinity;
+ $("tags").innerHTML=[`${VIEW[st.view][0]} ${{up:"Wants a rise",down:"Wants a fall",flat:"Wants the stock to stay put",move:"Wants a big move, either way"}[st.view]}`,up?"Unlimited profit":"Limited profit",dn?"Unlimited loss":"Limited loss",`${st.level}`].map(x=>`<span>${x}</span>`).join("");
+ const ap=a.multi?"About, at the first expiry":"";
+ $("nums").innerHTML=[["Chance of profit",pc(a.pop),"at expiry, "+(s.own?"on your forecast":"as priced by the market")],["Most you can make",up?"Unlimited":cash(a.best.y*mult),ap||(up?"grows as the stock rises":where(a.best))],["Most you can lose",dn?"Unlimited":cash(Math.max(0,-a.worst.y)*mult),ap||(dn?"grows as the stock rises":where(a.worst))],[a.shares>0?"Cash needed, with shares":a.outlay>=0?"You pay now":"You receive now",cash(Math.abs(a.outlay)*mult),a.even.length?"breaks even at "+a.even.map(e=>f(e.x)).join(" and "):"no break-even point"]].map(([t,v,n])=>`<div><span>${t}</span><div class="big">${v}</div><small>${n}</small></div>`).join("");
+ $("ahead").max=s.days;$("ahead").value=s.ahead;$("aheadL").textContent=s.ahead?`Value in ${s.ahead} of ${s.days} days`:`Value today, ${s.days} days left`;
+ $("key").innerHTML=`<span><svg><path d="M0 5H13" stroke="var(--win)" stroke-width="3"/><path d="M13 5H26" stroke="var(--loss)" stroke-width="3"/></svg>At ${a.multi?"first ":""}expiry</span><span><svg><path d="M0 5H26" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/></svg>${s.ahead?"In "+s.ahead+" days":"Today"}</span>`;
+ risk();grid();forms();rank();chart();save();
+ document.querySelectorAll("#list button").forEach(b=>b.dataset.id===s.id?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))}
+
+function risk(){
+ const lo=a.at(-1),hi=a.at(1),R=[["Expected result",sg(a.ev*mult),Math.abs(a.ev)<.003*Math.max(1,a.S/100)?"The average over all outcomes, in today's money. It is zero because every fairly priced trade is. An edge only appears when your forecast or your premium differs from the model.":"The average over all outcomes, in today's money. It is not zero because your forecast or premium differs from the market's pricing."],
+ ["Likely price range",f(lo)+" to "+f(hi),"The stock finishes inside this range about 68% of the time (one standard deviation)."],
+ ["Chance of the full loss",a.worst.y===-Infinity?"No limit":a.full<.0005?"Near zero":pc(a.full),"How often you end at the worst possible result."],
+ ["Chance of the full profit",a.best.y===Infinity?"No limit":a.top<.005?"Near zero":pc(a.top),""+(a.top<.005&&isFinite(a.best.y)?"The best result needs one exact price, so expect less than the maximum.":"How often you end at the best possible result.")],
+ ["1 in 20 bad outcome",sg(a.var95*mult),"In 95% of cases you do better than this (95% value at risk)."],
+ ["Average of the worst 5%",sg(a.cvar*mult),"What to expect if it does go that badly (expected shortfall)."]];
+ if(isFinite(a.best.y)&&isFinite(a.worst.y)&&a.worst.y<0)R.push(["Profit for each 1 at risk",f(a.best.y/-a.worst.y),"Most you can make divided by most you can lose."]);
+ $("risk").innerHTML=R.map(([t,v,n])=>`<div><span>${t}</span><b>${v}</b><small>${n}</small></div>`).join("");
+ const g=a.greeks,G=[["Delta","stock up 1",g.delta],["Gamma","delta changes, stock up 1",g.gamma],["Theta","one day passes",g.theta],["Vega","volatility up 1 point",g.vega],["Rho","interest rate up 1 point",g.rho]];
+ $("greeks").innerHTML=G.map(([n,w,x])=>`<tr><td><b>${n}</b><td>${w}<td style="text-align:right">${sg(x*mult)}</tr>`).join("");
+ const w=[],short=a.opts.filter(l=>l.q<0),th=g.theta*mult,ve=g.vega*mult;
+ if(a.worst.y===-Infinity)w.push("<b>There is no cap on the loss.</b> You have sold more calls than you hold shares or calls to cover them.");
+ else if(a.worst.x===0&&a.worst.y<-.3*a.S)w.push(`<b>The loss is capped only by the stock reaching zero.</b> A 20% fall by expiry would mean ${sg(a.pnl(a.S*.8)*mult)}.`);
+ if(Math.abs(th)>.005)w.push(th<0?`Time works against you, at about ${cash(-th)} a day now and usually faster near expiry.`:`Time works for you, at about ${cash(th)} a day while the stock stays where it is.`);
+ if(Math.abs(ve)>.005)w.push(ve>0?`A 5-point drop in volatility would cost about ${cash(ve*5)}, even if the stock does not move. This is common right after earnings.`:`A 5-point jump in volatility would cost about ${cash(-ve*5)}, even if the stock does not move.`);
+ if(short.length)w.push("Options you have sold may be exercised early if they are American style, most often calls just before a dividend and puts deep in the money.");
+ if(a.multi)w.push("The result at the first expiry depends on what volatility the later option trades at then. The chart assumes it does not change.");
+ $("watch").innerHTML=w.map(x=>`<li>${x}</li>`).join("")}
+
+function grid(){
+ const w=a.sd*2,cols=[...new Set([0,.25,.5,.75,1].map(x=>Math.round(x*s.days)))],rows=[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(u=>a.S*Math.exp(u*w)).reverse();
+ const c=rows.map(x=>cols.map(d=>a.pnl(x,d/365)*mult)),M=Math.max(...c.flat().map(Math.abs),1e-9);
+ $("grid").innerHTML=`<thead><tr><th>Stock price${cols.map((d,i)=>`<th>${i===0?"Today":i===cols.length-1?"Expiry":"Day "+d}`).join("")}</thead><tbody>${rows.map((x,i)=>`<tr><th class="${Math.abs(x-a.S)<1e-6?"now":""}">${f(x)} (${sg((x/a.S-1)*100).replace(/\.\d+$/,"")}%)${c[i].map(y=>`<td style="background:color-mix(in srgb,var(${y<0?"--loss":"--win"}) ${Math.round(Math.sqrt(Math.abs(y)/M)*48)}%,var(--field))">${Math.abs(y)<.5?"0":(y>0?"+":"")+f(y,0)}`).join("")}`).join("")}</tbody>`}
+
+function forms(){
+ const pay=(num)=>{const t=[];for(const l of a.legs){const m=Math.abs(l.q),sgn=l.q<0?"−":"+",k=num?f(l.K||0):l.k,later=l.far?(num?null:`${V(l.type)}(${V("S")}, ${k}, ${V("T")}<sub>2</sub> − ${V("T")}<sub>1</sub>)`):null;
+   t.push([sgn,(m>1?m+" ":"")+(l.type==="S"?`(${V("S")} − ${num?f(a.S):T0}${a.q?" + "+(num?f(a.sym.div):"dividends"):""})`:later||`max(${l.type==="C"?V("S")+" − "+k:k+" − "+V("S")}, 0)`)])}
+  t.sort((p,q)=>(q[0]==="+")-(p[0]==="+"));return t.map(([g,x],i)=>(i?` ${g} `:g==="−"?"−":"")+x).join("")+(a.net>=0?` − ${num?f(a.net):"debit"}`:` + ${num?f(-a.net):"credit"}`)};
+ const o=a.opts,flip=a.net>=0?1:-1,t=o.map(l=>[l.q*flip,`${V(l.type)}<sub>${l.k}${l.far?",2":""}</sub>`,f(l.prem)]).sort((x,y)=>(y[0]>0)-(x[0]>0)),js=n=>t.map((x,i)=>(x[0]<0?(i?" − ":"−"):i?" + ":"")+(Math.abs(x[0])>1?Math.abs(x[0])+(n?" × ":" "):"")+x[n?2:1]).join("");
+ let h=F(a.net>=0?"Debit you pay":"Credit you receive",[js(0),`${js(1)} = <b>${f(Math.abs(a.net))}</b>`],`Times ${s.size} shares and ${s.n} contract${s.n>1?"s":""}: ${cash(Math.abs(a.net)*mult)}.`);
+ h+=F("Profit at "+(a.multi?"first ":"")+"expiry",a.multi?[pay(0)]:[pay(0),pay(1)],a.multi?`${o.filter(l=>l.far).map(l=>l.type==="C"?"C":"P")[0]}(…) is the pricing formula below, for the time the later option has left.`:"");
+ const ext=(e,neg)=>{if(!isFinite(e.y))return["No limit: the "+(neg?"loss":"profit")+` grows by ${Math.abs(a.slopeUp)} for every 1 the stock rises`];if(!e.v)return[`about <b>${f(neg?-e.y:e.y)}</b> with the stock at ${f(e.x)}`];const v=neg?Object.fromEntries(Object.entries(e.v).map(([k,c])=>[k,-c])):e.v;return[lin(v),`${lin(v,1)} = <b>${f(neg?-e.y:e.y)}</b>`]};
+ const nocf=a.multi?"No exact formula exists when the options expire on different days, so this is found by search.":"";
+ h+=F("Maximum profit",ext(a.best,0),isFinite(a.best.y)?nocf||`Reached ${where(a.best)}.`:"");
+ h+=F("Maximum loss",ext(a.worst,1),isFinite(a.worst.y)?nocf||(a.worst.y>0?"Negative, meaning even the worst case makes money at these premiums. Check the quotes.":`Reached ${where(a.worst)}.`):"");
+ h+=F("Break-even",a.even.length?a.even.flatMap(e=>e.v?[(e.div>1?`(${lin(e.v)}) ÷ ${e.div}`:lin(e.v))+` = <b>${f(e.x)}</b>`]:[`about <b>${f(e.x)}</b>`]):["None at these premiums"],nocf);
+ const win=a.zones.filter(z=>z.win),z=b=>b===0||b===Infinity?null:f(a.z(b),3),mu=V("μ"),sig=V("σ"),T=V("T");
+ h+=F("Chance of profit",win.length?[win.map(o=>o.a===0&&o.b===Infinity?"1":o.b===Infinity?`1 − ${V("N")}(${V("z")}<sub>${f(o.a)}</sub>)`:o.a===0?`${V("N")}(${V("z")}<sub>${f(o.b)}</sub>)`:`${V("N")}(${V("z")}<sub>${f(o.b)}</sub>) − ${V("N")}(${V("z")}<sub>${f(o.a)}</sub>)`).join(" + "),win.map(o=>o.a===0&&o.b===Infinity?"1":o.b===Infinity?`1 − ${V("N")}(${z(o.a)})`:o.a===0?`${V("N")}(${z(o.b)})`:`${V("N")}(${z(o.b)}) − ${V("N")}(${z(o.a)})`).join(" + ")+` = <b>${pc(a.pop)}</b>`]:["<b>0%</b>"],"Added up over every price range where the trade makes money. N is the normal distribution.");
+ h+=F("Distance to a price",[`${V("z")}<sub>x</sub> = [ln(x ÷ ${T0}) − (${mu} − ½${sig}<sup>2</sup>)${T}] ÷ (${sig}√${T})`,`${mu} = ${f(a.mu*100,1)}%, ${sig} = ${f(a.vol*100,1)}%, ${T} = ${s.days} ÷ 365 = ${f(a.T,4)}`],s.own?"Uses your forecast.":"Uses the interest rate less dividends as growth, and the market's volatility. These are the odds built into the option prices, not a forecast.");
+ h+=F("Expected result",[`e<sup>−rT</sup> × E[value at expiry] − cost`,`= <b>${f(a.ev)}</b>`]);
+ $("forms").innerHTML=h;
+ $("model").innerHTML=F("Call and put",[`${V("C")} = ${T0}e<sup>−qT</sup>${V("N")}(${V("d")}<sub>1</sub>) − ${V("K")}e<sup>−rT</sup>${V("N")}(${V("d")}<sub>2</sub>)`,`${V("P")} = ${V("K")}e<sup>−rT</sup>${V("N")}(−${V("d")}<sub>2</sub>) − ${T0}e<sup>−qT</sup>${V("N")}(−${V("d")}<sub>1</sub>)`],"K is the strike, r the interest rate and q the dividend yield.")
+ +F("d₁ and d₂",[`${V("d")}<sub>1</sub> = [ln(${T0} ÷ ${V("K")}) + (r − q + ½${sig}<sup>2</sup>)${T}] ÷ (${sig}√${T})`,`${V("d")}<sub>2</sub> = ${V("d")}<sub>1</sub> − ${sig}√${T}`])
+ +F("Greeks",[`Δ<sub>call</sub> = e<sup>−qT</sup>${V("N")}(${V("d")}<sub>1</sub>), &nbsp; Δ<sub>put</sub> = −e<sup>−qT</sup>${V("N")}(−${V("d")}<sub>1</sub>)`,`Γ = e<sup>−qT</sup>${V("n")}(${V("d")}<sub>1</sub>) ÷ (${T0}${sig}√${T}), &nbsp; Vega = ${T0}e<sup>−qT</sup>${V("n")}(${V("d")}<sub>1</sub>)√${T}`,`Θ<sub>call</sub> = −${T0}e<sup>−qT</sup>${V("n")}(${V("d")}<sub>1</sub>)${sig} ÷ (2√${T}) − r${V("K")}e<sup>−rT</sup>${V("N")}(${V("d")}<sub>2</sub>) + q${T0}e<sup>−qT</sup>${V("N")}(${V("d")}<sub>1</sub>)`],"The table shows theta per day (÷ 365) and vega per point of volatility (÷ 100), for one option on one share.");
+ $("legmath").innerHTML=o.map(l=>{const g=l.greeks;return`<tr>${[["Option",`<b>${l.type==="C"?"Call":"Put"} ${l.k}, ${f(l.K)}</b>`],["d₁",f(g.d1,3)],["d₂",f(g.d2,3)],["Model price",f(l.model)],["Delta",f(g.delta,3)],["Gamma",f(g.gamma,4)],["Theta a day",f(g.theta,3)],["Vega",f(g.vega,3)],["In the money",pc(g.itm)]].map(([k,v])=>`<td data-l="${k}">${v}</td>`).join("")}</tr>`}).join("")}
+
+function rank(){const v=a.st.view,L=STRATEGIES.filter(x=>x.view===v).map(x=>x.id===s.id?a:analyse(x,{...s,strikes:{},prem:{}})).sort((x,y)=>y.pop-x.pop);
+ $("rankT").textContent="Other strategies that want "+{up:"a rise",down:"a fall",flat:"the stock to stay put",move:"a big move"}[v];
+ $("rank").innerHTML=`<div class="r h"><span>Strategy</span><span>Chance of profit</span><span>Most to make</span><span>Most to lose</span></div>`+L.map(x=>`<div class="r ${x===a?"me":""}"><button data-id="${x.st.id}">${x.st.name}</button><div class="bar"><i style="width:${x.pop*70}%"></i>${f(x.pop*100,0)}%</div><span data-l="Make">${cash(x.best.y*mult)}</span><span data-l="Lose">${cash(Math.max(0,-x.worst.y)*mult)}</span></div>`).join("")}
+
+function chart(){
+ const el=$("chart"),W=el.clientWidth,H=el.clientHeight;if(!W||!a)return;
+ const m={l:58,r:14,t:22},P=H-150,Dt=P+48,Db=H-24,ks=Object.values(a.K),be=a.even.map(e=>e.x).filter(x=>x>a.at(-4)&&x<a.at(4));
+ let lo=Math.min(a.at(-2.7),...ks,...be),hi=Math.max(a.at(2.7),...ks,...be);const pad=(hi-lo)*.03;lo=Math.max(lo-pad,0);hi+=pad;
+ const X=x=>m.l+(x-lo)/(hi-lo)*(W-m.l-m.r),t=s.ahead/365;
+ const xs=[...new Set([...Array.from({length:241},(_,i)=>lo+(hi-lo)*i/240),...ks,...a.even.map(e=>e.x)])].filter(x=>x>=lo&&x<=hi).sort((p,q)=>p-q);
+ const ye=xs.map(x=>a.pnl(x)*mult),yt=xs.map(x=>a.pnl(x,t)*mult);let y0=Math.min(0,...ye,...yt),y1=Math.max(0,...ye,...yt);const yp=(y1-y0)*.08||1;y0-=yp;y1+=yp;
+ const Y=y=>m.t+(y1-y)/(y1-y0)*(P-m.t),z=Y(0),nice=(r,n)=>{const q=r/n,p=10**Math.floor(Math.log10(q));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=q)},ticks=(p,q,n)=>{const d=nice(q-p,n),o=[];for(let v=Math.ceil(p/d)*d;v<=q;v+=d)o.push(Math.abs(v)<d/1e6?0:v);return o},tf=v=>v.toLocaleString("en-GB",{maximumFractionDigits:2}).replace("-","−");
+ const path=(v,k=xs)=>k.map((x,i)=>(i?"L":"M")+X(x).toFixed(1)+" "+v[i].toFixed(1)).join("");
+ const line=path(ye.map(Y)),area=line+`L${X(xs.at(-1))} ${z}L${X(xs[0])} ${z}Z`;
+ const dens=xs.map(x=>a.density(Math.max(x,1e-9))),dm=Math.max(...dens),dy=dens.map(d=>Db-d/dm*(Db-Dt));
+ let h=`<defs><clipPath id="cw"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="cl"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath></defs>`;
+ for(const v of ticks(y0,y1,5))h+=`<path d="M${m.l} ${Y(v)}H${W-m.r}" stroke="var(--line)" stroke-width="${v?1:0}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${tf(v)}</text>`;
+ h+=`<path d="${area}" fill="var(--win)" opacity=".16" clip-path="url(#cw)"/><path d="${area}" fill="var(--loss)" opacity=".16" clip-path="url(#cl)"/>`;
+ for(const o of a.zones){const A=Math.max(o.a,lo),B=Math.min(o.b,hi);if(A>=B)continue;const k=xs.map((x,i)=>[x,dy[i]]).filter(([x])=>x>=A-1e-9&&x<=B+1e-9);if(k.length<2)continue;
+  h+=`<path d="${path(k.map(p=>p[1]),k.map(p=>p[0]))}L${X(k.at(-1)[0])} ${Db}L${X(k[0][0])} ${Db}Z" fill="var(${o.win?"--win":"--loss"})" opacity=".8" stroke="var(--panel)" stroke-width="2"/>`}
+ let last=-99;for(const k in a.K){const x=X(a.K[k]);h+=`<path d="M${x} ${m.t-4}V${P}" stroke="var(--soft)" stroke-dasharray="2 4"/>`;if(x-last>13){h+=`<text x="${x}" y="13" text-anchor="middle" style="font-weight:600;fill:var(--ink)">${k}</text>`;last=x}}
+ h+=`<path d="M${m.l} ${z}H${W-m.r}" stroke="var(--ink)"/><path d="${path(yt.map(Y))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ h+=`<path d="${line}" fill="none" stroke="var(--win)" stroke-width="3" stroke-linejoin="round" clip-path="url(#cw)"/><path d="${line}" fill="none" stroke="var(--loss)" stroke-width="3" stroke-linejoin="round" clip-path="url(#cl)"/>`;
+ for(const e of be)h+=`<circle cx="${X(e)}" cy="${z}" r="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>`;
+ h+=`<text x="${m.l}" y="${Dt-12}">${W<500?"":"Where the stock may finish: "}<tspan style="fill:var(--ink);font-weight:600">${f(a.pop*100,0)}% in profit, ${f((1-a.pop)*100,0)}% not</tspan></text><path d="M${m.l} ${Db}H${W-m.r}" stroke="var(--ink)"/>`;
+ for(const v of ticks(lo,hi,W<500?4:8))h+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${tf(v)}</text>`;
+ h+=`<g id="cross" style="display:none"><path stroke="var(--ink)"/><circle r="5" stroke="var(--panel)" stroke-width="2"/></g>`;
+ el.innerHTML=h;geo={lo,hi,X,Y,m,W,Db,t};$("tip").style.display="none"}
+let cur=null;
+function hover(x){if(!geo)return;x=Math.min(geo.hi,Math.max(geo.lo,x));cur=x;const y=a.pnl(x)*mult,g=$("cross"),px=geo.X(x),tip=$("tip");g.style.display="";g.firstChild.setAttribute("d",`M${px} ${geo.m.t}V${geo.Db}`);const c=g.lastChild;c.setAttribute("cx",px);c.setAttribute("cy",geo.Y(y));c.setAttribute("fill",`var(${y<0?"--loss":"--win"})`);
+ tip.innerHTML=`<b>Stock at ${f(x)}</b>At expiry: ${sg(y)}<br>${s.ahead?"In "+s.ahead+" days":"Today"}: ${sg(a.pnl(x,geo.t)*mult)}<br>Finishes lower: ${pc(a.below(x))}`;tip.style.display="block";tip.style.left=(px>geo.W/2?px-200:px+12)+"px"}
+const away=()=>{cur=null;$("tip").style.display="none";const c=$("cross");if(c)c.style.display="none"};
+$("chart").addEventListener("pointermove",e=>{const b=$("chart").getBoundingClientRect();hover(geo.lo+(e.clientX-b.left-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*(geo.hi-geo.lo))});
+$("chart").addEventListener("pointerleave",away);$("chart").addEventListener("blur",away);
+$("chart").addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&geo){e.preventDefault();hover((cur??a.S)+d*(geo.hi-geo.lo)/100)}});
+
+function choose(id,push){if(!STRATEGIES.some(x=>x.id===id))return;if(id!==s.id){s.id=id;s.strikes={};s.prem={}}$("nav").classList.remove("on");$("open").setAttribute("aria-expanded",false);if(push&&location.hash.slice(1)!==id)location.hash=id;draw(true)}
+$("list").onclick=e=>{const b=e.target.closest("button");if(b)choose(b.dataset.id,1)};
+$("rank").onclick=e=>{const b=e.target.closest("button");if(b){choose(b.dataset.id,1);scrollTo(0,0)}};
+$("views").onclick=e=>{const b=e.target.closest("button");if(b){s.filter=s.filter===b.dataset.v?"":b.dataset.v;list();save()}};
+$("find").oninput=list;$("open").onclick=()=>$("open").setAttribute("aria-expanded",$("nav").classList.toggle("on"));
+addEventListener("hashchange",()=>choose(location.hash.slice(1)));
+for(const[k,,lo,hi]of[...FIELDS,...OWN])$(k).addEventListener("input",e=>{const v=parseFloat(e.target.value),ok=v>=lo&&v<=hi&&(k!=="far"||v>s.days);e.target.setAttribute("aria-invalid",!ok);if(ok){s[k]=["days","far","n","size"].includes(k)?Math.round(v):v;draw()}});
+$("own").onchange=e=>{s.own=e.target.checked;if(s.own){s.mu=+(s.r-s.q).toFixed(2);s.vol=s.iv}draw()};
+$("ahead").oninput=e=>{s.ahead=+e.target.value;draw()};
+$("legs").addEventListener("input",e=>{const d=e.target.dataset,v=parseFloat(e.target.value);if(d.k){const ok=v>0;e.target.setAttribute("aria-invalid",!ok);if(ok)s.strikes[d.k]=v}else if(v>=0)s.prem[d.p]=v;else delete s.prem[d.p];draw()});
+addEventListener("focusout",e=>{if(e.target.matches("main input[type=number]"))setTimeout(()=>draw())});
+$("reset").onclick=()=>{s={...fresh(),id:s.id,filter:s.filter};draw(true)};
+function start(d){let old={};try{old=JSON.parse(localStorage.getItem("options-lab"))||{}}catch{}
+ s={...fresh(),...old,...(d?.s||{})};const h=location.hash.slice(1);if(STRATEGIES.some(x=>x.id===h)&&h!==s.id){s.id=h;s.strikes={};s.prem={}}
+ list();draw(true);const c=document.querySelector("#list [aria-current]");if(c&&innerWidth>1000)$("list").scrollTop=c.offsetTop-$("list").offsetTop-120}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));hot?.ready?hot.ready(start):start(hot?.data);
+const ro=new ResizeObserver(()=>chart());ro.observe($("chart"));
+}</script></body></html>
