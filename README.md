@@ -34,9 +34,9 @@ Other sectors come later, and only if shipping goes well. Salmon is first in lin
 
 Weekly data, January 2015 to 18 December 2026, unless stated:
 
-- **Freight matters more than the general economy.** US and Chinese shares, oil, copper, the dollar and interest rates together explain 15% of weekly moves in tanker shares and 26% in dry bulk shares.
-- Adding the freight fund raises that from 17% to 39% for tankers (since May 2023) and from 31% to 48% for dry bulk (since March 2018).
-- **Segments behave differently.** Tankers and dry bulk have a correlation of 0.47 since 2019, so "shipping" is not one bet.
+- **Freight matters more than the general economy.** US and Chinese shares, oil, copper, the dollar and interest rates together explain 15% of weekly moves in tanker shares and 26% in dry bulk shares (624 weeks).
+- Adding the freight fund raises that from 17% to 39% for tankers (189 weeks since May 2023) and from 31% to 48% for dry bulk (456 weeks since March 2018).
+- **Segments behave differently.** Tankers and dry bulk have a correlation of 0.47 since 2019 (416 weeks), so "shipping" is not one bet.
 - **The same kind of shock can go either way.** Tanker shares rose 18% in the six weeks after mid-December 2023, when ships began avoiding the Red Sea. They fell 6% in the three weeks around the Hormuz stoppage in March 2026, although oil rose 44%.
 - **Explaining is not predicting.** Last month's freight move did not predict next month's shares. Neither did oil, or last month's or last year's winners. An edge still has to be found.
 
@@ -172,8 +172,11 @@ The five fund roles are set up as agents in `.claude/agents/`. How work passes b
 - Backtests use companies that still exist, which makes results look better than they were.
 - BWET has existed only since May 2023. Little can be proven about tankers with it.
 - PortWatch misses ships that switch off their tracking. Recorded tankers through Hormuz fell from 44 a day in February 2026 to about 1 in March.
-- Yahoo Finance access is unofficial and can stop working.
-- This repository holds code and results, not third-party price data. Scripts download the data to each person's own computer. The figures above were worked out from downloaded data that is not included, so the tests here do not reproduce them. The tests use made-up numbers.
+- Segments use New York listings. BW LPG counts from April 2024 and TORM from May 2020, because their New York prices often stood still before that. Oslo listings are downloaded in kroner beside them.
+- Yahoo Finance access is unofficial and can stop working. Its prices are for personal use and are not passed on here.
+- Ship counts are from IMF PortWatch. The IMF's terms allow copying and sharing with credit, and ask for permission before commercial use. They also ask people not to bulk-download by script, so the script reads [DataHub's copy](https://github.com/datasets/shipping-chokepoints) instead. That copy is a snapshot, last taken on 19 December 2026, so it can fall behind. We read the terms as DataHub quotes them, not on the IMF's own page.
+- Short positions come from Finanstilsynet's public register, which publishes positions of 0.5% or more. We found no reuse terms for it, so the data is downloaded but not republished in bulk. Frontline is not in the register.
+- This repository holds code and results, not third-party price data. Scripts download the data to each person's own computer. The tests use made-up numbers. After a download, `node scripts/findings.js` recomputes the figures under "What we know so far", except the last point, which comes from separate tests that are not in this repository yet.
 
 ## Running it
 
@@ -181,4 +184,7 @@ Node 22 or later, nothing to install:
 
 ```
 node --test
+node scripts/download.js
 ```
+
+The second command downloads prices, ship counts and short positions into `data/raw/`, which git ignores, and lists missing days, repeated days, weekend rows, frozen prices and old figures. It ends with an error code if it finds a problem that is not on the short list of accepted gaps in `engine/universe.js`. Then `node scripts/build-board.js` measures how each force moves each segment and writes the result to `data/raw/board.js`. The rules it follows are at the top of `engine/macro.js`. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
