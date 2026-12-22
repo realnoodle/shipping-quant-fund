@@ -1,6 +1,6 @@
 # Working on this repository
 
-Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read README.md for the macro map, the trading rules and the build order. No real orders, no broker credentials.
+Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read docs/mandate.md for what the fund is, and README.md for the macro map, the trading rules and the build order. If they differ, the README rules win. No real orders, no broker credentials.
 
 ## Commands
 
@@ -28,13 +28,15 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 ## Trading rules
 
-- Every position has a known maximum loss before it is opened: no naked calls and no uncovered short sales. Code does not enforce this on the paper account for now, by the owner's choice (22 December 2026).
+- The loss we plan for is known and within the limits before a position is opened. For a share, a 30% fall counts as the planned loss. No naked calls. Code does not enforce this on the paper account for now, by the owner's choice (22 December 2026).
+- The fund leans long. Short shares exist on paper only, under "Short selling" in the README. None may be opened until a pairs idea has passed its test and the owner has set how a short's loss is counted.
+- Examples and tests use several companies, not one.
 - A share position covers an option only when both are in the Saxo account.
 - Do not loosen a limit to make a trade or a test pass. The owner sets the limits.
 
 ## Guardrails
 
-- Never write code that can place a real order, borrow or lend. Paper trades only go to the log.
+- Never write code that can place a real order, or borrow or lend for real. Paper trades only go to the log.
 - Saxo calls may use the simulation address only. Refuse the live address in code, and test that it is refused.
 - Never ask for, store or print a password, token or key.
 - Do not weaken a guardrail or its test without the owner's written approval.
