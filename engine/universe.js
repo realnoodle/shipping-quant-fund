@@ -38,8 +38,8 @@ const SHORTS = { NO0010791353: "MPC Container Ships", SGXZ69436764: "BW LPG", BM
 const ORDERS = [
   { label: "Containers", share: 0.46, date: "December 2026", source: "https://container-news.com/bimco-warns-of-significant-container-shipping-oversupply-in-2027-and-2028/" },
   { label: "LNG carriers", share: 0.40, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
-  { label: "Crude oil tankers", share: 0.22, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
-  { label: "Fuel tankers", share: 0.19, date: "March 2026", source: "https://gcaptain.com/global-ship-order-book-hits-17-year-high-as-tanker-orders-surge" },
+  { label: "Crude oil tankers", share: 0.28, date: "November 2026", source: "https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/112626-tanker-rates-face-two-year-decline-regardless-of-middle-east-conflict-bimco" },
+  { label: "Fuel tankers", share: 0.22, date: "November 2026", source: "https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/112626-tanker-rates-face-two-year-decline-regardless-of-middle-east-conflict-bimco" },
   { label: "LPG carriers", share: null },
   { label: "Dry bulk", share: null },
 ];
