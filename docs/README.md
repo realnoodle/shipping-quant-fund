@@ -17,6 +17,6 @@ The starting page for how the fund works. It takes the place of a GitHub wiki, s
 - **Paper account:** built, with a record of every decision and daily checks. The first decision is on the expiry of 15 January 2027. How to run it is under [The running paper account](../README.md#the-running-paper-account).
 - **Share ideas:** none has passed. The basket of eight shares is the yardstick and claims no edge. The trend rule showed no advantage on any of 21 dates around the expiry, see [the calendar luck check](agents.md#the-calendar-luck-check).
 - **Options:** the companies for the main test are fixed. The volume step on QuantConnect comes next, then the test itself.
-- **Hedging:** the purpose and rules are written. In a first comparison no hedge beat holding fewer shares, so the basket stays unhedged. Six-month puts at real prices are the proposed next test.
+- **Hedging:** the purpose and rules are written. In a first comparison no hedge beat holding fewer shares per unit of risk, though some had smaller falls. The basket stays unhedged. Six-month puts at real prices are the proposed next test.
 
 If two pages differ, the rules in the main [README](../README.md) win.

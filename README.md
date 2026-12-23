@@ -132,6 +132,7 @@ Six months is the starting point. Two things still need checking with real price
 
 With real money there is no borrowing, no lending and no short selling. On 22 December 2026 the owner opened for short selling on paper. The rules below are working rules that the owner has not reviewed:
 
+- These rules are for shares of single companies. An index sold short as a hedge follows "Hedging" below.
 - A share is sold short only as one half of a pair, against a long position of at least the same value. The fund as a whole always leans long.
 - Borrowing costs and dividends owed are charged to the paper account.
 - No cash is borrowed. Margin is only the security set aside for the short.
@@ -143,9 +144,9 @@ With real money there is no borrowing, no lending and no short selling. On 22 De
 The owner decided on 23 December 2026 that futures and other derivatives belong in the fund, to raise the return for the risk we take. The formulas, the rules and what is still open are in [Hedging](docs/hedging.md). In short:
 
 - A hedge must beat both the unhedged shares and simply holding fewer shares, after costs.
-- In a first comparison over 120 months, no hedge beat holding fewer shares, so the basket stays unhedged for now. The option prices in it were modelled.
+- In a first comparison over 120 months, no hedge beat holding fewer shares per unit of risk, though some had smaller falls. The basket stays unhedged for now. The option prices in it were modelled.
 - Bought puts and collars can cap a loss. Futures only offset one, and their own loss has no cap.
-- No future or short index fund is opened, even on paper, until the contract is chosen and the owner has set how its loss is counted.
+- No future or short index fund is opened, even on paper, until the hedge has passed its own test, the contract is chosen and the owner has set how its loss is counted.
 - The limits above are unchanged, and nothing here allows a real order.
 
 ## Guardrails
