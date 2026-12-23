@@ -13,15 +13,32 @@ Each idea gets a folder, `ideas/<number>-<name>/`. Every step is a file, and eac
 | Step | Agent | File | Goes on when |
 |---|---|---|---|
 | 1 | `shipping-researcher` | `1-idea.md` | The rule has a pass mark and is posted on the issue before any test |
+| 1b | `options-quant` | `defence.md`, first version | Every row of [the template](defence-template.md) is filled in, scenarios included |
 | 2a | `quant-developer` | `2-code.md`. The code and tests go where `CLAUDE.md` says | Every sentence of the rule has code and a test on made-up prices |
 | 2b | `options-quant` | `2-result.md` | The rule was run exactly as written. If it reached its mark, and is a monthly share rule, the calendar luck check was run too |
 | 3 | `historian` | `3-objections.md` | The main number has been worked out a second time |
+| 3b | `options-quant` | `defence.md`, second version. Only if the idea reached its mark | No check in "Skill or luck?" says no |
 | 4 | `risk-officer` | `4-risk.md` | The position is inside the limits, or there is no position |
 | 5 | `investment-chief` | `5-decision.md` | Always ends in a paper trade or none |
 
 The developer writes the code and the analyst judges the result, so nobody marks their own work. If a test runs on QuantConnect, the owner pastes in the code between 2a and 2b and copies back the summary lines. Idea 1 was tested before the developer joined, so it has no `2-code.md`.
 
 The dates in the monthly cycle are in the README. Every idea tried is listed in [ideas/README.md](../ideas/README.md), also the ones that failed.
+
+## The defence
+
+The owner asked on 23 December 2026 that every strategy is defended in writing: the arguments for and against, the tail risk, the possible outcomes, and when it starts, how long it runs and when it stops. The purpose is to take luck out of the decision. The layout is in [defence-template.md](defence-template.md). It applies to every kind of strategy, and to every idea that had not run on that date.
+
+- **Before the test** it asks whether the idea deserves a try. The scenarios and the stopping rules are fixed here, before anyone knows the result.
+- **After the historian** it asks whether the idea deserves money. An idea that missed its mark is dropped and gets no second version.
+- The analyst collects the arguments, and the historian supplies the strongest one against. The investment chief compares the two files. An objection that is missing from the defence, or marked settled without a number, means none.
+- The owner's questions are added to the last section. No trade is opened while one is open.
+- **The pass mark and the defence are two decisions.** The mark in an idea's own rule decides whether the idea passed. The luck checks in the defence can only stop the paper money afterwards. They change no settled rule and add no try. Checks 5 (without the three best months) and 6 (twice the cost) were added on 23 December 2026, before the tests in issues 11, 42 and 58 had run.
+- **Checks 5 and 6 in the options test (issue 11):** a month is an entry month, with all its companies averaged first, as in the test's own rule. That handles trades that overlap. Twice the cost means twice the fees and share trading costs. The gap between bid and ask stays at its real size, because the test already pays all of it.
+- `test/defence.test.js` fails if a defence lacks a section, a scenario or a luck check, or still holds an empty field or cell. It cannot tell whether the arguments are good.
+- **The share basket** claims no edge, so checks 2 to 6 do not apply. They ask whether an edge is real. Its figures against cash and a broad share index are shown as information. Its past figures cover only companies that still exist, so check 7 is answered and stated as a weakness, but does not stop it. The analyst writes its defence before its first decision on 15 January 2027 (issue 62).
+
+The first example is [idea 5](../ideas/005-share-issuance/defence.md), before its test.
 
 ## The session that runs the cycle
 
