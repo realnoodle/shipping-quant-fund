@@ -61,7 +61,7 @@ These are working rules that the owner has not reviewed.
 ## How hedges count against the limits
 
 - **A bought put** counts with its full price. The limits are unchanged, so a share position stays at 25,000 NOK at most, also with a put. Whether protected shares may be larger is for the owner to decide.
-- **A futures contract or a short index fund** has no largest loss, and the margin is not one either. None is opened, even on paper, until the hedge has passed its own test, the contract is chosen and the owner has set how its loss is counted. The same holds for selling shares short, see [Short selling](../README.md#short-selling).
+- **A futures contract or a short index fund** has no largest loss, and the margin is not one either. None is opened, even on paper, until the hedge has passed its own test, the contract is chosen and the owner has set how its loss is counted. Selling the shares of single companies short has its own rules, see [Short selling](../README.md#short-selling).
 - **Margin is paid in cash as prices move.** A hedge can be right in the end and still run out of cash on the way. The paper account must be able to pay it without borrowing.
 - **Uncovered options are never sold.** In a collar, the shares cover the call.
 
