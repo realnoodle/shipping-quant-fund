@@ -1,5 +1,5 @@
 """The paper account. It decides on expiry day after the close and trades at the next close, so no decision earns from its own day."""
-from fund.expiry import is_expiry
+from fund.expiry import HOLIDAYS, is_expiry
 from fund.portfolio import orders
 
 
@@ -18,16 +18,21 @@ def fill(account, pending, prices, day, cost):
     return left
 
 
-def run(signal, days, closes, groups, *, cash, amount, cost, start):
+def run(signal, days, closes, groups, *, cash, amount, cost, start, paid=None, dividends=None):
     """Replays a signal from `start`. days: sorted trading dates. closes: as in signals.py, one entry per day.
-    Returns the account: cash, holdings, every trade, and its value at each close (a missing price keeps the last one)."""
-    account = {"cash": cash, "holdings": {}, "trades": [], "values": []}
+    paid: the prices traded at, when they differ from the adjusted closes that the signal reads. dividends: {ticker: [per share, ...]}
+    on ex-dividend days, before tax, paid that day on what was held the day before. Use it only together with unadjusted `paid`.
+    Returns the account: cash, holdings, every decision and trade, and its value at each close (a missing price keeps the last one)."""
+    paid = paid or closes
+    account = {"cash": cash, "holdings": {}, "decisions": [], "trades": [], "values": []}
     trading, pending, last = set(days), {}, {}
-    # After the newest price, assume that every weekday is open. An unknown holiday could then hide that month's expiry.
-    is_open = lambda d: d in trading or (d > days[-1] and d.weekday() < 5)
+    # After the newest price, assume that every weekday is open except the listed holidays.
+    is_open = lambda d: d in trading or (d > days[-1] and d.weekday() < 5 and d not in HOLIDAYS)
     for i, day in enumerate(days):
-        prices = {t: c[i] for t, c in closes.items() if c[i]}
+        prices = {t: c[i] for t, c in paid.items() if c[i]}
         last.update(prices)
+        for ticker, per_share in (dividends or {}).items():
+            account["cash"] += account["holdings"].get(ticker, 0) * per_share[i]
         pending = fill(account, pending, prices, day, cost)
         if day < start:
             continue
@@ -35,5 +40,6 @@ def run(signal, days, closes, groups, *, cash, amount, cost, start):
         if is_expiry(day, is_open):
             known = {t: c[: i + 1] for t, c in closes.items()}
             pending = orders(signal(known, groups), prices, account["holdings"], amount)
+            account["decisions"].append({"date": day.isoformat(), "orders": pending})
     account["pending"] = pending
     return account

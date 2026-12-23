@@ -248,14 +248,28 @@ The last command downloads prices, ship counts and short positions into `data/ra
 
 ### Strategies
 
-Strategies and paper trading are written in Python, in three separate parts, so that the same signal runs on QuantConnect and in our own paper account:
+Strategies and paper trading are written in Python, in separate parts, so that the same signal runs on QuantConnect and in our own paper account:
 
 | Part | File | Job |
 |---|---|---|
 | Signal | `fund/signals.py` | Looks at past prices and says which shares to hold |
 | Portfolio | `fund/portfolio.py` | Turns that into whole shares to buy or sell |
 | Execution | `fund/paper.py` here, `quantconnect/main.py` there | Decides on the monthly expiry day and trades at the next day's close |
+| Monitoring | `fund/monitor.py`, only here | Compares the running account with its record, the limits and the past |
 
 `python3 -m scripts.replay` runs every signal on the downloaded prices through the paper account. It checks the code and is no new evidence for a rule.
+
+### The running paper account
+
+`python3 -m scripts.paper`, after a download, brings the share basket's paper account up to date and checks it. The first decision is on the expiry of 15 January 2027. Before that it only says that there is nothing to do.
+
+- **Record.** Every decision and trade is saved in `data/raw/paper-record.json`, which git ignores because it holds prices. Copy it somewhere safe after each run. Saved lines are never changed.
+- **Complete prices only.** Nothing is saved when a New York trading day is missing, or when one of the eight shares or the krone rate has no price on the newest day. Download again later and rerun. If the exchange closed for an unplanned reason, add that day to `HOLIDAYS` in `fund/expiry.py`.
+- **Same rule, same trades.** Each run replays the rule from the start and compares it with the record. If a date, company or number of shares differs, or a price by more than 0.1%, it reports a problem and saves nothing new. A share split after a trade also shows up as a problem, because Yahoo Finance then rescales old prices.
+- **Corrections.** When a person has found the cause, such as a split or a corrected price, they accept the new version with a reason: `python3 -c "from scripts.paper import accept; accept('FRO split 2 for 1 on 3 May')"`. It prints what changes. The old lines stay in the record, with the dated correction and its reason beside them, and later runs compare with the correction. Never use it to undo a poor trade.
+- **Limits.** It reports a planned loss above 7,500 NOK for one share or 37,500 NOK for all, a share more than 30% below the average price paid, and an account at or below 187,500 NOK. It reports only, and stops no trade.
+- **Unusual results.** It compares the gain or loss in kroner with past periods of the same length since December 2016, when positions had the same size, and asks for a look when it is among the worst 2.5%. Those periods overlap, there are about ten years of them, and the companies all survived, so this is a prompt to look for errors, not proof that something broke.
+
+Run it on each trading day after New York opens and before it closes. The day after expiry matters most: the decision must be saved before that close, when it is traded. Yahoo Finance can lack the last close earlier in the day (seen on the European morning of 23 December 2026). A decision saved after its trades is marked as late. All prices are turned into kroner at Yahoo's daily rate, whose closing time differs from New York's. Dividends are counted before tax. The assumed cost is 0.3% of each trade, for fees, the gap between bid and ask, and currency exchange; real quotes are not recorded yet.
 
 To run a signal on QuantConnect, make a Python project there, add a folder `fund` with the files from `fund/`, and paste `quantconnect/main.py` into `main.py`. This has not been run there yet. The code has been checked against QuantConnect's published list of functions and against a small imitation of it in the tests.

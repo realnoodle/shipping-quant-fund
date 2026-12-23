@@ -31,12 +31,20 @@ function tidyYahoo(result) {
   return [...days].map(([d, v]) => [d, ...v]);
 }
 
+// Finished days at the end of the series that Yahoo lists without a close. It can fill them in hours later.
+function lateCloses(result, today) {
+  const close = result.indicators.quote[0].close, out = [];
+  const local = new Intl.DateTimeFormat("en-CA", { timeZone: result.meta.exchangeTimezoneName, year: "numeric", month: "2-digit", day: "2-digit" });
+  for (let i = close.length - 1; i >= 0 && close[i] == null; i--) out.unshift(local.format(new Date(result.timestamp[i] * 1000)));
+  return out.filter(d => d < today).map(d => `no close yet for ${d}, download again later`);
+}
+
 const count = text => (text === undefined || text.trim() === "" ? NaN : Number(text)); // a blank is missing, not zero
 
 async function yahoo(ticker) {
   const end = Math.floor(Date.now() / 1000);
   const r = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=${START}&period2=${end}&interval=1d`);
-  return tidyYahoo((await r.json()).chart.result[0]);
+  return (await r.json()).chart.result[0];
 }
 
 async function main() {
@@ -44,9 +52,11 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10), problems = [], known = [];
   const note = (name, list) => list.forEach(p => problems.push(`${name}: ${p}`));
 
-  const tickers = [...new Set(["SPY", "FRO.OL", ...Object.values(SEGMENTS).flatMap(s => s.members), ...FORCES.map(f => f.id), ...OSLO.map(o => o.id)])], prices = {};
+  const tickers = [...new Set(["SPY", "FRO.OL", "NOK=X", ...Object.values(SEGMENTS).flatMap(s => s.members), ...FORCES.map(f => f.id), ...OSLO.map(o => o.id)])], prices = {};
   for (const t of tickers) {
-    prices[t] = (await yahoo(t)).filter(r => r[0] >= (STARTS[t] ?? ""));
+    const result = await yahoo(t);
+    note(t, lateCloses(result, today));
+    prices[t] = tidyYahoo(result).filter(r => r[0] >= (STARTS[t] ?? ""));
     const tradingDays = prices[t.endsWith(".OL") ? "FRO.OL" : "SPY"].map(r => r[0]), accepted = (KNOWN_GAPS[t] ?? []).map(d => `missing trading day ${d}`);
     const found = checkSeries(prices[t], { today, tradingDays, maxSame: 9 });
     note(t, found.filter(p => !accepted.includes(p)));
@@ -77,4 +87,4 @@ async function main() {
   console.log(problems.length ? `Problems:\n${problems.join("\n")}` : "No problems found.");
 }
 if (require.main === module) main();
-module.exports = { tidyYahoo, count };
+module.exports = { tidyYahoo, lateCloses, count };
