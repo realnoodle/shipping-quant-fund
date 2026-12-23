@@ -1,6 +1,6 @@
 # Mini quant fund: shipping
 
-A miniature hedge fund that studies one industry, shipping, and trades it on paper through shares and options. Options are one tool, not the centre. It follows the forces that move freight rates, turns them into ideas with a planned loss, and reviews every position on the monthly option expiry date. No real orders are placed. What the fund is and how it works is in [the mandate](docs/mandate.md). If the two differ, the rules here win.
+A miniature hedge fund that studies one industry, shipping, and trades it on paper. Shares come first. Options, futures and other derivatives are tools around them, above all for hedging. It follows the forces that move freight rates, turns them into ideas with a planned loss, and reviews every position on the monthly option expiry date. No real orders are placed. What the fund is and how it works is in [the mandate](docs/mandate.md). If the two differ, the rules here win. All pages are listed in [the handbook](docs/README.md).
 
 Other sectors come later, and only if shipping goes well. Salmon is first in line.
 
@@ -46,6 +46,7 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 |---|---|
 | The loss we plan for is known and within the limits before a position is opened | No naked calls |
 | The fund leans long | Shorts are allowed on paper only, see below |
+| Derivatives hedge the shares, on paper | They should raise the return for the risk we take, for example by capping losses. See [Hedging](docs/hedging.md) |
 | One broker is assumed, Saxo | Shares can then cover options |
 | Examples and tests use several companies, not one | One company's shares or options can behave unlike the rest |
 | Options are traded in New York | Frontline trades about 23,500 option contracts a day there, against about 160 in Oslo |
@@ -137,6 +138,16 @@ With real money there is no borrowing, no lending and no short selling. On 22 De
 - A short has no natural maximum loss. No short is opened, even on paper, until a pairs idea has passed its test and the owner has set how its loss is counted.
 - Uncovered calls stay forbidden.
 
+## Hedging
+
+The owner decided on 23 December 2026 that futures and other derivatives belong in the fund, to raise the return for the risk we take. The formulas, the rules and what is still open are in [Hedging](docs/hedging.md). In short:
+
+- A hedge must beat both the unhedged shares and simply holding fewer shares, after costs.
+- In a first comparison over 120 months, no hedge beat holding fewer shares, so the basket stays unhedged for now. The option prices in it were modelled.
+- Bought puts and collars can cap a loss. Futures only offset one, and their own loss has no cap.
+- No future or short index fund is opened, even on paper, until the contract is chosen and the owner has set how its loss is counted.
+- The limits above are unchanged, and nothing here allows a real order.
+
 ## Guardrails
 
 No agent or script may trade, borrow or lend with real money.
@@ -145,7 +156,7 @@ No agent or script may trade, borrow or lend with real money.
 - Practice orders, if we add them, go to Saxo's simulation. The code accepts the simulation address and refuses the live one.
 - No keys, passwords or tokens for a live account are stored anywhere in the project.
 - The owner signs in personally and types the password personally.
-- With real money: no borrowing, no lending and no short sales. On paper, only what "Short selling" above allows.
+- With real money: no borrowing, no lending and no short sales. On paper, only what "Short selling" and "Hedging" above allow.
 - The technical reviewer does not merge a change that weakens a guardrail without the owner's written approval.
 
 What protects a real broker account:
@@ -169,18 +180,18 @@ What they cannot stop:
 
 ## Option prices
 
-Four sources for three jobs. This is based on their documentation, except where marked unconfirmed. Nothing has been run yet.
+Four sources for three jobs. This is based on their documentation, except where marked unconfirmed. Only a short check of QuantConnect has been run, on 22 December 2026.
 
 | Source | Used for | What it offers | Limits |
 |---|---|---|---|
-| QuantConnect, free plan | The long history study | US stock options from 2012 with bid, ask and open interest | Data may not leave its site, only our code and summary results. Code is pasted in by hand. Not confirmed for Frontline |
+| QuantConnect, free plan | The long history study | US stock options from 2012 with bid, ask and open interest | Data may not leave its site, only our code and summary results. Code is pasted in by hand. The check found quotes for Frontline, Scorpio, DHT and Teekay Tankers in every year sampled from 2013. It used one contract per company, so it does not show full coverage |
 | ThetaData, free plan | Work on our own computers | At least one year of daily US option prices, with bid and ask | Personal use only, no sharing, delete if the account closes |
 | Massive, free plan (unconfirmed) | Alternative to ThetaData | Two years of daily US option prices, without bid and ask | We could not confirm this plan on its pricing page. Same personal-use limits expected |
 | Saxo | Checking a few prices by hand | Current bid and ask in SaxoTrader | No automated access for now |
 
 QuantConnect runs the tests on past prices and draws their charts. The fund desk shows paper trades only.
 
-The first step is a short check that QuantConnect has Frontline and its expired contracts. Its standard settings also miss early exercise before dividend dates, so the study needs its own rule for that.
+QuantConnect's standard settings miss early exercise before dividend dates, so the study needs its own rule for that.
 
 QuantConnect is a place to run a study. It is not the fund's engine, and it is not connected to a broker.
 
@@ -211,7 +222,7 @@ The six fund roles are set up as agents in `.claude/agents/`. How work passes be
 | 2. Shipping research | Each idea has been tested on past data, with costs, and is either kept or dropped |
 | 3. Share strategies | The basket is running on paper, and the trend and event ideas are kept or dropped |
 | 4. Shipping options | We know from real prices whether shipping options have been cheap or expensive, and what six-month spreads would have returned |
-| 5. Risk | Limits are enforced by code, and the book has loss estimates and crisis tests |
+| 5. Risk | Limits are enforced by code, the book has loss estimates and crisis tests, and hedges have been compared with holding fewer shares |
 | 6. Fund desk and agents | The monthly cycle runs from idea to recorded decision, and one page shows the paper trades |
 | 7. Paper trading | Twelve expiries have been logged and compared with simply holding shipping shares. One year tests discipline and cost estimates, not profit |
 | 8. Later | Swaps, structured products, counterparty risk, and other sectors |
