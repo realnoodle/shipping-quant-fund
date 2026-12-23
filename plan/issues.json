@@ -88,7 +88,7 @@
   {
    "m": 5,
    "title": "Test the US hedge for Oslo shares",
-   "body": "First figures: the hedge halved losses in Oslo's ten worst weeks since 2009 but cut the yearly return from 12.9% to 3.5%, and it has worked less well since 2020.\n\n- [ ] Repeat for the shipping shares only\n- [ ] Compare a short index position with buying index puts\n- [ ] Decide when it is switched on"
+   "body": "First figures: the hedge halved losses in Oslo's ten worst weeks since 2009 but cut the yearly return from 12.9% to 3.5%, and it has worked less well since 2020.\n\nThe first comparison on eight US-listed shipping shares is in `docs/hedging.md`: neither a short index position nor modelled index puts beat holding fewer shares per unit of risk. The Russell 2000 short and the index puts had smaller deepest falls than fewer shares at the same volatility (-38.7% against -42.3%, and -38.8% against -42.4%). No hedge is switched on.\n\n- [ ] Repeat for the Oslo-listed shipping shares only\n- [x] Compare a short index position with buying index puts, on the US-listed basket\n- [ ] Compare with holding fewer shares\n- [ ] Decide whether it is ever switched on. The owner first sets how the loss on a short index position is counted"
   },
   {
    "m": 6,
@@ -98,7 +98,7 @@
   {
    "m": 6,
    "title": "Combine everything into one book",
-   "body": "- [ ] Daily value with cash, dividends and costs\n- [ ] Separate Saxo and Nordnet accounts, with cover only inside Saxo\n- [ ] Test: the parts add up to the total every day"
+   "body": "- [ ] Daily value with cash, dividends and costs\n- [ ] One account, Saxo, where shares can cover options\n- [ ] Test: the parts add up to the total every day"
   },
   {
    "m": 6,

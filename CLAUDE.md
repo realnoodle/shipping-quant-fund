@@ -1,6 +1,6 @@
 # Working on this repository
 
-Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read docs/mandate.md for what the fund is, and README.md for the macro map, the trading rules and the build order. If they differ, the README rules win. No real orders, no broker credentials.
+Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read docs/mandate.md for what the fund is, docs/hedging.md before any work on futures or other derivatives, and README.md for the macro map, the trading rules and the build order. If they differ, the README rules win. No real orders, no broker credentials.
 
 ## Commands
 
@@ -34,6 +34,7 @@ Mini quant fund: a simulated hedge fund that trades one industry, shipping. Read
 
 - The loss we plan for is known and within the limits before a position is opened. For a share, a 30% fall counts as the planned loss. No naked calls. Code does not enforce this on the paper account for now, by the owner's choice (22 December 2026).
 - The fund leans long. Short shares exist on paper only, under "Short selling" in the README. None may be opened until a pairs idea has passed its test and the owner has set how a short's loss is counted.
+- Derivatives hedge the shares, on paper only. Compare every hedge with the unhedged shares and with holding fewer shares. No future or short index fund may be opened until the hedge has passed its own test, the contract is chosen and the owner has set how its loss is counted.
 - Examples and tests use several companies, not one.
 - A share position covers an option only when both are in the Saxo account.
 - Do not loosen a limit to make a trade or a test pass. The owner sets the limits.
