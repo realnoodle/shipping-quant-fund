@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from fund.expiry import missing_days
-from fund.monitor import broken_limits, compare, correct, in_force, late, share_of_past_below
+from fund.monitor import LIMITS, broken_limits, compare, correct, in_force, late, share_of_past_below
 from fund.paper import run
 from fund.signals import SIGNALS
 from fund.universe import BASKET
@@ -19,7 +19,7 @@ RECORD = RAW / "paper-record.json"
 SIGNAL = "basket"
 START = date(2027, 1, 15)  # the first expiry the account decides on
 PAST = date(2016, 12, 1)  # all eight basket shares trade from November 2016
-SETTINGS = dict(cash=250_000, amount=12_500, cost=0.003, top_up=False)  # NOK. No more is bought of a fallen share: the owner's choice, 23 December 2026. The cost is an assumed share of the value traded: fees, bid/ask gap and currency
+SETTINGS = dict(cash=250_000, amount=12_500, cost=0.003, top_up=False, stop_buying_at=LIMITS["stop and review"])  # NOK. No more is bought of a fallen share: the owner's choice, 23 December 2026. Nothing is bought after the stop: our reading of the owner's answer that day. The cost is an assumed share of the value traded: fees, bid/ask gap and currency
 JUMP = 0.05  # a krone rate this far from the last good one is wrong until the next day agrees. The largest real move was 4.2% in one trading day (April 2025)
 EMPTY = {"through": None, "decisions": [], "trades": [], "late": [], "corrections": []}
 UNUSUAL = 0.025  # look into a result that is worse than all but this share of past periods

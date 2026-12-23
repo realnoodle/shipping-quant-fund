@@ -5,7 +5,7 @@ the basket with a full reset every month, in kroner since December 2016, against
 """
 import json
 from datetime import date
-from statistics import fmean, median, quantiles, stdev
+from statistics import correlation, fmean, median, quantiles, stdev
 
 from fund.calendar_luck import t_value
 from fund.expiry import is_expiry
@@ -15,7 +15,7 @@ from fund.signals import basket
 from fund.universe import BASKET
 from scripts.paper import PAST, SETTINGS, in_kroner, load, RAW
 
-RESET = {**SETTINGS, "top_up": True}  # the basket's first rule, a full reset every month, which the tests of ideas keep
+RESET = {**SETTINGS, "top_up": True, "stop_buying_at": 0}  # the basket's first rule, a full reset every month, which the tests of ideas keep
 
 
 def changes(values, step):
@@ -95,6 +95,20 @@ def describe(name, account, marks):
     return months
 
 
+def with_vix(prices, start="2016-12-01"):
+    """Added on 23 December 2026 at the owner's question. How shares move with the VIX in the same week (five trading days), in dollars.
+    It describes the past. It is no signal, because both moves are known at the same time."""
+    rows = {t: {r[0]: r for r in prices[t]} for t in ["SPY", "^VIX", *(t for m in BASKET.values() for t in m)]}
+    days = [r[0] for r in prices["SPY"] if r[0] >= start and r[0] in rows["^VIX"]][::5]
+    weeks = list(zip(days, days[1:]))
+    vix = [rows["^VIX"][b][1] - rows["^VIX"][a][1] for a, b in weeks]
+    print(f"\nWith the VIX, {len(weeks)} weeks to {days[-1]}. In {sum(v > 5 for v in vix)} of them it rose more than 5 points")
+    for name, members in {"basket": [t for m in BASKET.values() for t in m], **BASKET, "S&P 500": ["SPY"]}.items():
+        moves = [fmean(rows[t][b][2] / rows[t][a][2] - 1 for t in members if a in rows[t] and b in rows[t]) for a, b in weeks]
+        jumps = [m for m, v in zip(moves, vix) if v > 5]
+        print(f"  {name}: correlation {correlation(moves, vix):.2f}, average {fmean(jumps):.1%} when the VIX jumped, fell in {sum(m < 0 for m in jumps)}")
+
+
 def main():
     _, (days, adjusted, paid, dividends, _) = load()
     prices = json.loads((RAW / "prices.json").read_text())
@@ -131,6 +145,7 @@ def main():
         slump = top_ups(days, seven, dividends, early, early[0], date(2016, 12, 16), rule)
         ten = top_ups(days, paid, dividends, marks, marks[0], marks[-1], rule)
         print(f"  {rule}: January 2015 to December 2016, seven shares {slump[0]:,.0f}, {slump[1]:,.0f} on {slump[2]}. Ten years, eight shares {ten[0]:,.0f}, {ten[1]:,.0f}")
+    with_vix(prices)
 
 
 if __name__ == "__main__":

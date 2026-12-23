@@ -38,6 +38,7 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 - Adding the freight fund raises that from 17% to 39% for tankers (189 weeks since May 2023) and from 31% to 48% for dry bulk (456 weeks since March 2018).
 - **Segments behave differently.** Tankers and dry bulk have a correlation of 0.47 since 2019 (416 weeks), so "shipping" is not one bet.
 - **The same kind of shock can go either way.** Tanker shares rose 18% in the six weeks after mid-December 2023, when ships began avoiding the Red Sea. They fell 6% in the three weeks around the Hormuz stoppage in March 2026, although oil rose 44%.
+- **Shipping shares fall when fear rises, but less reliably than the whole market.** The weekly correlation with changes in the VIX is -0.35 for the eight basket shares, -0.22 for the tankers and -0.38 for dry bulk, against -0.69 for the S&P 500 (505 weeks, December 2016 to December 2026, Yahoo Finance). Starting the weeks on another day gives -0.26 to -0.41 for the basket. These are moves in the same week, not a signal. `python3 -m scripts.basket_defence` recomputes them.
 - **Explaining is not predicting.** Last month's freight move did not predict next month's shares. Neither did oil, or last month's or last year's winners. An edge still has to be found.
 
 ## How we trade
@@ -64,7 +65,7 @@ The account is 250,000 NOK of pretend money. The owner set these limits:
 |---|---|---|
 | Maximum loss per position | 3% | 7,500 NOK |
 | Maximum loss across all open positions | 15% | 37,500 NOK |
-| Stop and review when the account has fallen | 25% | at 187,500 NOK, a loss of 62,500 NOK |
+| Stop and review when the account has fallen | 25% | at 187,500 NOK, a loss of 62,500 NOK. Not everything is sold, and nothing more is bought until the review is done, see [the steps](ideas/000-basket/defence.md#at-the-stop) |
 
 **Loss on a share, decided by the owner:** a 30% fall counts as the planned loss. One share position is therefore at most 25,000 NOK, and shares are at most 125,000 NOK in total. A fall beyond 30% breaks the limit, and it happens: twelve tanker and dry bulk shares fell more than 30% between two monthly expiries in 1.5% of 2,448 cases from 2010 to December 2026. The worst single day was -41%. These are companies that still exist, so the true figure is probably higher (Yahoo Finance prices).
 
@@ -245,7 +246,7 @@ The share strategies come in this order:
 - Yahoo Finance access is unofficial and can stop working. Its prices are for personal use and are not passed on here.
 - Ship counts are from IMF PortWatch. The IMF's terms allow copying and sharing with credit, and ask for permission before commercial use. They also ask people not to bulk-download by script, so the script reads [DataHub's copy](https://github.com/datasets/shipping-chokepoints) instead. That copy is a snapshot, last taken on 19 December 2026, so it can fall behind. We read the terms as DataHub quotes them, not on the IMF's own page.
 - Short positions come from Finanstilsynet's public register, which publishes positions of 0.5% or more. We found no reuse terms for it, so the data is downloaded but not republished in bulk. Frontline is not in the register.
-- This repository holds code and results, not third-party price data. Scripts download the data to each person's own computer. The tests use made-up numbers. After a download, `node scripts/findings.js` recomputes the figures under "What we know so far", except the last point, which comes from separate tests that are not in this repository yet.
+- This repository holds code and results, not third-party price data. Scripts download the data to each person's own computer. The tests use made-up numbers. After a download, `node scripts/findings.js` recomputes the figures under "What we know so far", except the VIX figures (see there) and the last point, which comes from separate tests that are not in this repository yet.
 
 ## Running it
 
