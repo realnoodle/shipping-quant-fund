@@ -98,7 +98,7 @@ The simulation has 165 months, a mark of 2.77, 12 to 25 companies, volatility of
 
 ## Before the run
 
-1. **Count first, without prices.** Defined below. **Stop if fewer than 80% of company-months pass.** The 80% is a judgement. This uses no try.
+1. **Done, passed with [about 95%](data-count.md).** Count first, without prices. Defined below. **Stop if fewer than 80% of company-months pass.** The 80% is a judgement. This uses no try.
 2. **Freeze the counts.** The finished table (company, count, its date, filing date, link) is committed as `share-counts.csv` before any price is used. A later change is allowed only for an error that can be proved without looking at the result, and both results are reported.
 3. QuantConnect is available, and has the merged and delisted companies. Report every company without prices.
 4. The trend retest (issue 42) has run, or the owner decides to skip it.
@@ -112,8 +112,12 @@ The simulation has 165 months, a mark of 2.77, 12 to 25 companies, volatility of
 - **First the SEC data sets, then a sample.** Counts tagged in the data sets are found by script. From the company-months without them, 30 are drawn at random with seed 5, and their filings are read. The estimate is the tagged share, plus the missing share times the part of the sample that had both counts.
 - The same figure for January 2024 to November 2026 is background.
 
-**What we know about the data:** the SEC's free [financial statement data sets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) were opened for two of 63 quarters, the second quarters of 2013 and 2020. Of 24 annual reports from tanker and dry bulk companies, amended ones included, 21 had tagged share counts. Globus, Grindrod and Euronav did not. Counts between annual reports were not checked, and foreign companies often do not tag them, so some must be read from the filings.
+**What we knew before the count:** the SEC's free [financial statement data sets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) were opened for two of 63 quarters, the second quarters of 2013 and 2020. Of 24 annual reports from tanker and dry bulk companies, amended ones included, 21 had tagged share counts. Globus, Grindrod and Euronav did not. Counts between annual reports were not checked, and foreign companies often do not tag them, so some must be read from the filings.
 
 ## Position, if it ever passes
+
+**It would replace the basket, not run beside it.** With 100,000 NOK in shares it plans for a loss of 30,000 NOK, and so does the basket. Together that breaks the 37,500 NOK limit.
+
+**When the whole strategy is reviewed or given up,** once it runs on paper, follows section 6 of [the defence](defence.md): reviewed when it trails the alternative by more than 14,000 NOK in a year, stopped when fewer than 80% of the companies have usable counts, and defended again after 12 expiries. The owner has not reviewed these numbers. They do not affect the test.
 
 Shares only, inside the README's limits. The risk officer has not looked at it, because there is no position. Capping its losses with puts is a separate idea, see [the shortlist](../shortlist.md).
