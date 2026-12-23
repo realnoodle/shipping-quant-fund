@@ -4,14 +4,30 @@ LOSS_ON_A_SHARE = 0.30  # the owner counts a 30% fall as the planned loss
 LIMITS = {"position": 7_500, "all positions": 37_500, "stop and review": 187_500}  # NOK, set by the owner
 
 
+def in_force(record, kind):
+    """The saved decisions or trades, with the newest correction in place of the lines it replaces."""
+    if not record["corrections"]:
+        return record[kind]
+    newest = record["corrections"][-1]
+    return newest[kind] + record[kind][newest["replaces"][kind]:]
+
+
+def correct(record, account, day, reason):
+    """Accepts the replay's version of everything up to the record's last day. The old lines stay; the correction stands beside them."""
+    kinds = ("decisions", "trades")
+    correction = {"date": day, "reason": reason, "replaces": {k: len(record[k]) for k in kinds},
+                  **{k: [x for x in account[k] if x["date"] <= record["through"]] for k in kinds}}
+    return {**record, "corrections": record["corrections"] + [correction]}
+
+
 def compare(record, account, newest):
-    """Compares what was saved with a fresh replay of the same rule. record: {"through", "decisions", "trades"}.
+    """Compares what was saved with a fresh replay of the same rule. record: {"through", "decisions", "trades", "corrections"}.
     Returns (problems, additions). Saved entries are never changed, and nothing is added while there is a problem."""
     problems, additions = [], {}
     if record["through"] and newest < record["through"]:
         problems.append(f"the newest price is from {newest}, but the record already runs to {record['through']}")
     for kind in ("decisions", "trades"):
-        saved, replayed = record[kind], account[kind]
+        saved, replayed = in_force(record, kind), account[kind]
         for i, old in enumerate(saved):
             if i >= len(replayed) or not same(old, replayed[i]):
                 problems.append(f"{kind[:-1]} {i + 1}, saved on {old['date']}, comes out differently now")
@@ -63,7 +79,8 @@ def average_paid(trades):
 
 
 def share_of_past_below(change, days, past):
-    """Which share of all past periods of `days` trading days did worse than `change`. past: daily account values.
+    """Which share of all past periods of `days` trading days did worse than `change`. Both in kroner, not per cent: positions
+    keep the same size while the account grows, so percentages of a grown account would look too calm. past: daily account values.
     The periods overlap, so this shows what is unusual. It is not a significance test. None when the past is too short."""
-    changes = [b / a - 1 for a, b in zip(past, past[days:])]
+    changes = [b - a for a, b in zip(past, past[days:])]
     return sum(c < change for c in changes) / len(changes) if changes else None

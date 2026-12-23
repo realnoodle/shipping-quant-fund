@@ -1,6 +1,6 @@
 const test = require("node:test"), assert = require("node:assert");
 const { checkSeries } = require("../engine/checks.js");
-const { tidyYahoo, count } = require("../scripts/download.js");
+const { tidyYahoo, lateCloses, count } = require("../scripts/download.js");
 
 test("a clean series has no problems, a bad one lists each", () => { // made-up numbers
   const today = "2024-01-09";
@@ -36,4 +36,11 @@ test("weekend rows, missing trading days and frozen prices are reported", () => 
 
 test("a blank ship count is missing, not zero", () => {
   assert.ok(Number.isNaN(count(""))); assert.equal(count("0"), 0);
+});
+
+test("a finished day without a close is reported, today and older gaps are not", () => {
+  const at = day => Date.parse(`${day}T14:30:00Z`) / 1000, days = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"];
+  const result = close => ({ meta: { exchangeTimezoneName: "America/New_York" }, timestamp: days.map(at), indicators: { quote: [{ close }] } });
+  assert.deepEqual(lateCloses(result([null, 1, null, null]), "2026-12-23"), ["no close yet for 2026-12-22, download again later"]);
+  assert.deepEqual(lateCloses(result([null, 1, 1, null]), "2026-12-23"), []);
 });
