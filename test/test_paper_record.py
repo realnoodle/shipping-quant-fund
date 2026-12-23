@@ -118,7 +118,7 @@ class Daily(unittest.TestCase):
 
     def setUp(self):
         self.tickers = [t for m in paper.BASKET.values() for t in m]
-        weekdays = (date(2026, 11, 27) + timedelta(i) for i in range(200))
+        weekdays = (date(2026, 11, 27) + timedelta(i) for i in range(230))
         self.days = [d for d in weekdays if d.weekday() < 5 and d not in HOLIDAYS]
         _, self.closes = made_up(self.tickers, len(self.days))
         self.closes = {t: [p or 20.0 for p in c] for t, c in self.closes.items()}

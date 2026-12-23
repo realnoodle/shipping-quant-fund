@@ -49,6 +49,12 @@ class Signals(unittest.TestCase):
 
 
 class Portfolio(unittest.TestCase):
+    def test_no_more_is_bought_of_a_share_below_its_average_price(self):
+        signal, held = {"AAA": 1, "BBB": 1, "CCC": 1, "DDD": 0}, {"AAA": 10, "BBB": 10, "DDD": 10}
+        prices, average = {"AAA": 9, "BBB": 10, "CCC": 5, "DDD": 5}, {"AAA": 10, "BBB": 10, "DDD": 10}
+        self.assertEqual(orders(signal, prices, held, 200, average), {"BBB": 10, "CCC": 40, "DDD": -10})  # exactly at the price paid is not a fall
+        self.assertEqual(orders(signal, prices, held, 200)["AAA"], 12)
+
     def test_whole_shares_rounded_down_against_what_is_held(self):
         got = orders({"AAA": 1, "BBB": 0, "CCC": 1, "DDD": 1}, {"AAA": 30, "BBB": 10, "CCC": None, "DDD": 50}, {"AAA": 1, "BBB": 7, "DDD": 2}, 100)
         self.assertEqual(got, {"AAA": 2, "BBB": -7})  # CCC has no price, DDD is already right

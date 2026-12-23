@@ -1,7 +1,7 @@
 """The figures in the basket's defence. Run: node scripts/download.js, then python3 -m scripts.basket_defence
 
 Background, not a try: the basket claims no edge and cannot pass or fail here. What is reported was fixed on 23 December 2026 before the first run:
-the paper account's own rule in kroner since December 2016, against the same money in the S&P 500 (SPY) with the same dates and costs.
+the basket with a full reset every month, in kroner since December 2016, against the same money in the S&P 500 (SPY) with the same dates and costs.
 """
 import json
 from datetime import date
@@ -14,6 +14,8 @@ from fund.paper import run
 from fund.signals import basket
 from fund.universe import BASKET
 from scripts.paper import PAST, SETTINGS, in_kroner, load, RAW
+
+RESET = {**SETTINGS, "top_up": True}  # the basket's first rule, a full reset every month, which the tests of ideas keep
 
 
 def changes(values, step):
@@ -28,7 +30,7 @@ def deepest_fall(values):
     return worst
 
 
-def first_year(days, adjusted, paid, dividends, marks):
+def first_year(days, adjusted, paid, dividends, marks, settings):
     """Added after the first run: opens the account at every expiry with a full year after it. Per start: the largest planned loss, as
     fund/monitor.py counts it (30% of the average price paid), and the lowest value of the account."""
     out = []
@@ -37,7 +39,7 @@ def first_year(days, adjusted, paid, dividends, marks):
         if i + 252 >= len(days):
             break
         cut = lambda table: {t: c[:i + 253] for t, c in table.items()}
-        account = run(basket, days[:i + 253], cut(adjusted), BASKET, start=start, paid=cut(paid), dividends=cut(dividends), **SETTINGS)
+        account = run(basket, days[:i + 253], cut(adjusted), BASKET, start=start, paid=cut(paid), dividends=cut(dividends), **settings)
         planned = max(sum(LOSS_ON_A_SHARE * n * price for n, price in average_paid([t for t in account["trades"] if t["date"] <= day]).values())
                       for day in {t["date"] for t in account["trades"]})
         out.append((start, planned, min(v for _, v in account["values"])))
@@ -46,8 +48,8 @@ def first_year(days, adjusted, paid, dividends, marks):
 
 def top_ups(days, paid, dividends, marks, start, end, rule):
     """Added after the first run, to show what the monthly buying does in a slump. Whole shares, 12,500 NOK a position, same cost and days as the
-    account. rule: "always" (the basket's rule), "limit" (skip a purchase that takes the planned loss of all positions over the owner's limit)
-    or "never" (buy more only of a share that is not below its average price paid). Returns (last profit, lowest profit, its day)."""
+    account. rule: "always" (a full reset, the first rule), "limit" (skip a purchase that takes the planned loss of all positions over the owner's limit)
+    or "never" (no more of a share below its average price paid, as the owner chose). Returns (last profit, lowest profit, its day)."""
     held, spent, cash, low, last = {}, {}, 0, (0, None), {}  # spent: average price paid x shares held
     due, first = {m for m in marks if start <= m <= end}, True
     for i, day in enumerate(days):
@@ -60,7 +62,7 @@ def top_ups(days, paid, dividends, marks, start, end, rule):
             for t, n in sorted(wanted.items(), key=lambda x: (x[1] > 0, x[0])):  # sales first
                 price, h = paid[t][i], held.get(t, 0)
                 if n > 0 and not first:
-                    if rule == "never" and h and price * h < spent[t]:
+                    if rule == "never" and h and paid[t][i - 1] * h < spent[t]:  # decided the day before
                         continue
                     if rule == "limit" and LOSS_ON_A_SHARE * (sum(spent.values()) + n * price) > LIMITS["all positions"]:
                         continue
@@ -100,11 +102,13 @@ def main():
     trading = set(days)
     marks = [d for d in days if d >= PAST and is_expiry(d, trading.__contains__)]  # bought the day after the first one
     print(f"Yahoo Finance prices up to {days[-1]}")
-    own = run(basket, days, adjusted, BASKET, start=PAST, paid=paid, dividends=dividends, **SETTINGS)
-    spy = run(basket, days, spy_adjusted, {"index": ["SPY"]}, start=PAST, paid=spy_paid, dividends=spy_dividends, **{**SETTINGS, "amount": 100_000})
+    own = run(basket, days, adjusted, BASKET, start=PAST, paid=paid, dividends=dividends, **RESET)
+    spy = run(basket, days, spy_adjusted, {"index": ["SPY"]}, start=PAST, paid=spy_paid, dividends=spy_dividends, **{**RESET, "amount": 100_000})
     a, b = describe("Basket", own, marks), describe("S&P 500", spy, marks)
-    dear = run(basket, days, adjusted, BASKET, start=PAST, paid=paid, dividends=dividends, **{**SETTINGS, "cost": 2 * SETTINGS["cost"]})
+    dear = run(basket, days, adjusted, BASKET, start=PAST, paid=paid, dividends=dividends, **{**RESET, "cost": 2 * SETTINGS["cost"]})
     describe("Basket at twice the cost", dear, marks)
+    chosen = run(basket, days, adjusted, BASKET, start=PAST, paid=paid, dividends=dividends, **SETTINGS)
+    describe("Basket as the owner chose, no buying after a fall", chosen, marks)
     print(f"\nIn the basket's five worst months ({', '.join(f'{x:,.0f}' for x in sorted(a)[:5])}) the S&P made {', '.join(f'{y:,.0f}' for _, y in sorted(zip(a, b))[:5])}")
     full = lambda d: (marks[0].year, marks[0].month) < (d.year, d.month) < (days[-1].year, days[-1].month)
     daily = lambda account: [(d, new - old) for (_, old), (d, new) in zip(account["values"], account["values"][1:]) if full(d)]
@@ -115,10 +119,11 @@ def main():
         falls += [(p[at[y]] / p[at[x]] - 1, t, y.isoformat()) for x, y in zip(marks, marks[1:]) if p[at[x]] and p[at[y]]]
         day_falls += [(y / x - 1, t, d.isoformat()) for x, y, d in zip(p, p[1:], days[1:]) if x and y and d >= marks[0]]
     print(f"\nOne share between two expiries, kroner, without dividends: {sum(f[0] < -.3 for f in falls)} of {len(falls)} fell over 30%. Worst {min(falls)}. Worst day {min(day_falls)}")
-    starts = first_year(days, adjusted, paid, dividends, marks)
-    over = [s for s in starts if s[1] > LIMITS["all positions"]]
-    print(f"\nOpened at each of {len(starts)} expiries, first year: planned loss over {LIMITS['all positions']:,} in {len(over)}, highest {max(s[1] for s in starts):,.0f} ({max(starts, key=lambda s: s[1])[0]})")
-    print(f"  lowest account {min(s[2] for s in starts):,.0f} ({min(starts, key=lambda s: s[2])[0]}), at or below {LIMITS['stop and review']:,} in {sum(s[2] <= LIMITS['stop and review'] for s in starts)}")
+    for name, settings in (("Full reset", RESET), ("No buying after a fall", SETTINGS)):
+        starts = first_year(days, adjusted, paid, dividends, marks, settings)
+        over = [s for s in starts if s[1] > LIMITS["all positions"]]
+        print(f"\n{name}, opened at each of {len(starts)} expiries, first year: planned loss over {LIMITS['all positions']:,} in {len(over)}, highest {max(s[1] for s in starts):,.0f} ({max(starts, key=lambda s: s[1])[0]})")
+        print(f"  lowest account {min(s[2] for s in starts):,.0f} ({min(starts, key=lambda s: s[2])[0]}), at or below {LIMITS['stop and review']:,} in {sum(s[2] <= LIMITS['stop and review'] for s in starts)}")
     early = [d for d in days if d < date(2017, 1, 1) and is_expiry(d, trading.__contains__)]
     seven = {t: p for t, p in paid.items() if t != "INSW"}  # INSW listed in November 2016
     print("\nBuying back to 12,500 NOK each month: profit at the end, lowest point and its day")
