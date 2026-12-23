@@ -20,15 +20,29 @@ SIGNAL = "basket"
 START = date(2027, 1, 15)  # the first expiry the account decides on
 PAST = date(2016, 12, 1)  # all eight basket shares trade from November 2016
 SETTINGS = dict(cash=250_000, amount=12_500, cost=0.003)  # NOK. The cost is an assumed share of the value traded: fees, bid/ask gap and currency
+JUMP = 0.05  # a krone rate this far from the last good one is wrong until the next day agrees. The largest real move was 4.2% in one trading day (April 2025)
 EMPTY = {"through": None, "decisions": [], "trades": [], "late": [], "corrections": []}
 UNUSUAL = 0.025  # look into a result that is worse than all but this share of past periods
 
 
+def usable_rates(days, known):
+    """{day: rate}, without the rates that cannot be believed: more than JUMP from the last good one, and not within JUMP of the next.
+    On the newest day there is no next rate yet, so a jump is held back. Yahoo had 7.74 on 20 March 2020, between 10.78 and 11.76."""
+    far = lambda a, b: abs(b / a - 1) > JUMP
+    dated, good, last = [(d, known[d]) for d in days if known.get(d)], {}, None
+    for i, (day, rate) in enumerate(dated):
+        following = dated[i + 1][1] if i + 1 < len(dated) else None
+        if last and far(last, rate) and (following is None or far(rate, following)):
+            continue
+        good[day] = last = rate
+    return good
+
+
 def in_kroner(prices, tickers, today):
     """prices: {ticker: [[date, close, adjusted close], ...]}. Returns the finished trading days, adjusted closes in dollars for the
-    signal, closes and dividends in kroner, and the days without a krone rate, which use the rate before. Yahoo's closes are already adjusted for splits, so a dividend is what the two columns disagree on."""
+    signal, closes and dividends in kroner, and the days without a usable krone rate, which use the rate before. Yahoo's closes are already adjusted for splits, so a dividend is what the two columns disagree on."""
     days = [row[0] for row in prices["SPY"] if row[0] < today]
-    rates, rate, known = [], None, {row[0]: row[1] for row in prices["NOK=X"]}
+    rates, rate, known = [], None, usable_rates(days, {row[0]: row[1] for row in prices["NOK=X"]})
     for d in days:
         rate = known.get(d, rate)
         rates.append(rate)
@@ -53,7 +67,7 @@ def incomplete(days, paid, no_rate, today, start):
     out = [f"no New York prices for {d}. Download again later, or if the exchange was closed, add the day to HOLIDAYS in fund/expiry.py"
            for d in missing_days(days, min(start, today - timedelta(10)), today)]
     out += [f"no price for {t} on {days[-1]}" for t, c in paid.items() if not c[-1]]
-    return out + ([f"no krone rate for {days[-1]}"] if days[-1] in no_rate else [])
+    return out + ([f"no usable krone rate for {days[-1]}: missing, or more than {JUMP:.0%} from the last good one"] if days[-1] in no_rate else [])
 
 
 def replay(days, adjusted, paid, dividends, start):

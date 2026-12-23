@@ -81,7 +81,7 @@ class Limits(unittest.TestCase):
 
 
 class Kroner(unittest.TestCase):
-    prices = {"SPY": [[f"2027-01-0{d}", 1, 1] for d in (4, 5, 6, 7)], "NOK=X": [["2027-01-04", 10, 10], ["2027-01-06", 11, 11]],
+    prices = {"SPY": [[f"2027-01-0{d}", 1, 1] for d in (4, 5, 6, 7)], "NOK=X": [["2027-01-04", 10, 10], ["2027-01-06", 10.4, 10.4]],
               "AAA": [["2027-01-04", 20, 19], ["2027-01-05", 19, 19], ["2027-01-07", 30, 30]]}
 
     def test_dividends_missing_days_and_the_unfinished_day(self):
@@ -90,6 +90,18 @@ class Kroner(unittest.TestCase):
         self.assertEqual((adjusted["AAA"], paid["AAA"]), ([19, 19, None], [200, 190, None]))
         self.assertAlmostEqual(dividends["AAA"][1], 10)  # one dollar on the second day, at the last known rate of 10
         self.assertEqual(dividends["AAA"][::2], [0, 0])
+
+    def test_a_wrong_rate_is_ignored_and_a_lasting_move_is_kept(self):
+        def usable(*rates):
+            days = [f"day {i}" for i in range(len(rates))]
+            return [paper.usable_rates(days, dict(zip(days, rates))).get(d) for d in days]
+        self.assertEqual(usable(10, 7, 10.1), [10, None, 10.1])
+        self.assertEqual(usable(10, 13, None, 10.1), [10, None, None, 10.1])
+        self.assertEqual(usable(10, 7), [10, None])  # the newest day cannot be confirmed yet
+        self.assertEqual(usable(10, 11, 11.2), [10, 11, 11.2])  # a real move
+        self.assertEqual(usable(10, 7, 11, 11.2), [10, None, 11, 11.2])  # an error in the middle of a real move
+        self.assertEqual(usable(10, 10.49), [10, 10.49])
+        self.assertEqual(usable(10, 10.51), [10, None])
 
     def test_dividends_go_to_shares_held_the_day_before(self):
         days, _ = made_up([], 20)  # decided on row 12, bought on row 13
@@ -139,7 +151,7 @@ class Daily(unittest.TestCase):
         for row in (self.expiry, self.expiry + 1):  # the day of the decision, and the day of the trades
             before, _, _ = self.update(paper.EMPTY, row - 1)
             gaps = {"no price for FRO": dict(closes=self.without("FRO", row)), "no price for SB ": dict(closes=self.without("SB", row)),
-                    "no krone rate": dict(no_rate=[self.days[row]])}
+                    "no usable krone rate": dict(no_rate=[self.days[row]])}
             for text, gap in gaps.items():
                 record, lines, needs_a_person = self.update(before, row, **gap)
                 self.assertEqual((record, needs_a_person), (before, True), text)
@@ -148,6 +160,23 @@ class Daily(unittest.TestCase):
                 self.assertFalse(needs_a_person, lines)
                 self.assertEqual(record, self.update(before, row)[0])
                 self.assertEqual(record["late"], [])
+
+    def test_a_wrong_krone_rate_never_reaches_the_record(self):
+        def go(record, row, wrong=None):
+            """Runs on prices up to `row`, with a wrong rate on day `wrong`."""
+            days = [d.isoformat() for d in self.days]
+            prices = {t: [[d, p, p] for d, p in zip(days, c)] for t, c in self.closes.items()}
+            prices["SPY"], prices["NOK=X"] = [[d, 1, 1] for d in days], [[d, 7.7 if i == wrong else 10, 0] for i, d in enumerate(days)]
+            today = self.days[row + 1]
+            return paper.update(record, *paper.in_kroner(prices, self.tickers, today.isoformat()), today=today, start=self.start, past_start=self.days[0])
+        for row in (self.expiry, self.expiry + 1):
+            before, right = go(paper.EMPTY, row - 1)[0], go(paper.EMPTY, row + 1)[0]
+            record, lines, needs_a_person = go(before, row, wrong=row)
+            self.assertEqual((record, needs_a_person), (before, True))
+            self.assertTrue([l for l in lines if "no usable krone rate" in l], lines)
+            after, lines, needs_a_person = go(record, row + 1, wrong=row)  # Yahoo never corrects it: the rate before is used
+            self.assertFalse(needs_a_person, lines)
+            self.assertEqual(after["trades"], right["trades"])
 
     def test_a_missing_trading_day_is_reported_and_saves_nothing(self):
         data, options = self.arguments(self.expiry - 1)
