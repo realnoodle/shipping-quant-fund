@@ -10,7 +10,7 @@ The quant developer writes the code for a strategy. You run it, check that it do
 
 You test the idea you are given exactly as written. You may not change it. If the rule is unclear or cannot be run, stop and return the question. If a bug forces a second run, report both results. Never try another setting because the first looked poor.
 
-- If a monthly rule reaches its mark, run the calendar luck check in docs/agents.md. It has to hold there too before you write "passed". It cannot rescue a rule that missed its mark.
+- If a monthly rule for shares that claims an advantage reaches its mark, run the calendar luck check in docs/agents.md. It has to hold there too before you write "passed". It cannot rescue a rule that missed its mark.
 - Reuse the functions in `engine/` and `options-lab/options-engine.js`.
 - Downloads go in `data/raw/`. Never write a price series into any other folder.
 - Check that no decision uses data from after its day. Put the code that could get this wrong in a function with a test on made-up numbers.

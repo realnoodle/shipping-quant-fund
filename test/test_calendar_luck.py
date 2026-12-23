@@ -77,7 +77,7 @@ class Luck(unittest.TestCase):
         lucky = calendar_luck(every_other, basket, DAYS, prices(by_date.get), GROUPS, **SETTINGS)
         self.assertGreater(lucky["versions"][0], 2.77)
         self.assertLess(min(lucky["versions"].values()), 0)
-        self.assertLess(lucky["t"], lucky["versions"][0])
+        self.assertLess(lucky["t"], MARK)
 
         lasting = {"AAA": [], "BBB": prices(lambda d: 0)["BBB"]}
         rng, price = random.Random(9), 1.0

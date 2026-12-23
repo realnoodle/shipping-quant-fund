@@ -14,7 +14,7 @@ Each idea gets a folder, `ideas/<number>-<name>/`. Every step is a file, and eac
 |---|---|---|---|
 | 1 | `shipping-researcher` | `1-idea.md` | The rule has a pass mark and is posted on the issue before any test |
 | 2a | `quant-developer` | `2-code.md`. The code and tests go where `CLAUDE.md` says | Every sentence of the rule has code and a test on made-up prices |
-| 2b | `options-quant` | `2-result.md` | The rule was run exactly as written. If it reached its mark, the calendar luck check was run too |
+| 2b | `options-quant` | `2-result.md` | The rule was run exactly as written. If it reached its mark, and is a monthly share rule, the calendar luck check was run too |
 | 3 | `historian` | `3-objections.md` | The main number has been worked out a second time |
 | 4 | `risk-officer` | `4-risk.md` | The position is inside the limits, or there is no position |
 | 5 | `investment-chief` | `5-decision.md` | Always ends in a paper trade or none |
@@ -54,7 +54,7 @@ Let k be the number of tries on the same kind of data, including the new one. Th
 
 ## The calendar luck check
 
-A monthly rule trades on one day of the month, and moving that day can turn a good result into a poor one. Idea 1 gave a negative t in 7 of 11 versions. Every monthly rule that reaches its pass mark therefore also has to hold on other dates. The check was written down in issue 54 before its first run. It also applies to the trend retest (issue 42), which has not run.
+A monthly rule trades on one day of the month, and moving that day can turn a good result into a poor one. Idea 1 gave a negative t in 7 of 11 versions. Every monthly rule for shares that claims an advantage therefore also has to hold on other dates once it reaches its pass mark. The basket claims none and is left out. So are options: moving their date also changes the time to expiry. The check was written down in issue 54 before its first run. It also applies to the trend retest (issue 42), which has not run.
 
 - Run the unchanged rule 21 times, deciding from 10 trading days before the monthly expiry to 10 after it. That covers more than nine in ten trading days. Trades follow at the next close, with the same costs. Do the same with the simple alternative.
 - Average the daily profits of the 21 versions, as if the money were split equally over the dates. Divide by the standard deviation, subtract the same for the alternative, and add up per calendar month.
