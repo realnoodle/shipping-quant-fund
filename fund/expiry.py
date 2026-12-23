@@ -1,6 +1,9 @@
 """Monthly option expiries: the third Friday, or the last trading day before it when that is a holiday."""
 from datetime import date, timedelta
 
+# Third Fridays on which New York is closed, so that expiry is the Thursday. From the NYSE calendar for 2026 to 2028: add later years.
+HOLIDAYS = {date(2026, 6, 19), date(2027, 6, 18)}
+
 
 def third_friday(year, month):
     first = date(year, month, 1)

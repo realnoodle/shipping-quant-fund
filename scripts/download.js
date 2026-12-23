@@ -44,7 +44,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10), problems = [], known = [];
   const note = (name, list) => list.forEach(p => problems.push(`${name}: ${p}`));
 
-  const tickers = [...new Set(["SPY", "FRO.OL", ...Object.values(SEGMENTS).flatMap(s => s.members), ...FORCES.map(f => f.id), ...OSLO.map(o => o.id)])], prices = {};
+  const tickers = [...new Set(["SPY", "FRO.OL", "NOK=X", ...Object.values(SEGMENTS).flatMap(s => s.members), ...FORCES.map(f => f.id), ...OSLO.map(o => o.id)])], prices = {};
   for (const t of tickers) {
     prices[t] = (await yahoo(t)).filter(r => r[0] >= (STARTS[t] ?? ""));
     const tradingDays = prices[t.endsWith(".OL") ? "FRO.OL" : "SPY"].map(r => r[0]), accepted = (KNOWN_GAPS[t] ?? []).map(d => `missing trading day ${d}`);

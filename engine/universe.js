@@ -15,7 +15,8 @@ const OSLO = [
 const STARTS = { BWLP: "2024-04-29", TRMD: "2020-05-01", "MPCC.OL": "2018-01-01", "OET.OL": "2019-03-01" };
 // Days that Yahoo Finance lacks and that we accept. They are listed at each download but do not count as problems.
 const KNOWN_GAPS = { "BZ=F": ["2016-10-10", "2016-11-11"], "HG=F": ["2016-10-10", "2016-11-11", "2018-01-29"], "TIO=F": ["2016-10-10", "2016-11-11"],
-  "HO=F": ["2016-10-10", "2016-11-11"], "DX-Y.NYB": ["2016-10-10", "2016-11-11"], "^TNX": ["2016-11-11"], "OET.OL": ["2019-04-05"] };
+  "HO=F": ["2016-10-10", "2016-11-11"], "DX-Y.NYB": ["2016-10-10", "2016-11-11"], "^TNX": ["2016-11-11"], "OET.OL": ["2019-04-05"],
+  "NOK=X": ["2017-07-11", "2017-11-16", "2019-05-22", "2025-04-21"] };
 // diff: true means changes are measured in points, not per cent.
 const FORCES = [
   { id: "BZ=F", group: "Cargo", label: "Brent oil", unit: "$ a barrel" },
