@@ -61,7 +61,9 @@ def broken_limits(account, prices):
             out.append(f"{ticker}: {1 - prices[ticker] / paid:.0%} below the average price paid, more than the planned {LOSS_ON_A_SHARE:.0%}")
     if planned > LIMITS["all positions"]:
         out.append(f"all positions: planned loss {planned:,.0f} NOK, over {LIMITS['all positions']:,}")
-    if account["values"] and account["values"][-1][1] <= LIMITS["stop and review"]:
+    if account.get("stopped"):  # stays until a person has reviewed it, also when the account has recovered
+        out.append(f"stopped on {account['stopped']}, waiting for a review: the account is worth {account['values'][-1][1]:,.0f} NOK, and nothing more is bought")
+    elif account["values"] and account["values"][-1][1] <= LIMITS["stop and review"]:
         out.append(f"the account is worth {account['values'][-1][1]:,.0f} NOK: stop and review")
     return out
 

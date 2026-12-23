@@ -68,7 +68,7 @@ Past figures: December 2016 to December 2026, eight surviving companies, in kron
 | January 2015 to February 2016, seven of the shares, 87,500 NOK | -84,400 NOK | -48,300 NOK | Tested |
 | June 2008 to March 2009, the four shares that existed (FRO, DHT, SBLK, SB) | About -111 to -116% of the amount | About -72 to -74% (nothing sold or bought after the start) | Tested in dollars, Yahoo Finance, without costs. Two separate calculations, ours and the reviewer's, that treat dividends differently. Code not kept |
 
-- **What falls at the same time?** All eight. The basket is the only position, so nothing in the account offsets it. The 150,000 NOK in cash does not fall.
+- **What falls at the same time?** All eight, and more so when fear rises. In the 33 weeks since December 2016 when the VIX rose more than 5 points, the basket fell 4.1% on average and fell in 27 (tested, 505 weeks). The basket is the only position, so nothing in the account offsets it. The 150,000 NOK in cash does not fall.
 - **Can we get out?** Yes, as far as we know. We hold about 1,250 dollars of each. The price in a panic is not known.
 - **What does the data not show?** Companies that went bankrupt. INSW before November 2016. In dollars the falls look worse, because the dollar rose against the krone in the 2020 crash. The first rule's worst month was -25.6% in dollars, to 20 March 2020. We cannot count on that help again.
 
@@ -102,13 +102,32 @@ D to J do not include costs, except E. Dividends are left out.
 | **Normal length** | One month at a time, renewed without end | Twelve expiries, as in the README |
 | **Longest length** | None. A share is held for as long as the basket is | Defended again after twelve expiries, in January 2028 (proposed, not reviewed) |
 | **Ends as planned** | It has no natural end | Shipping is no longer what the fund studies |
-| **Ends at a loss** | No stop on one share. The planned loss is 3,750 NOK each | Stop and review at 187,500 NOK, the owner's limit. What happens to the shares then is not written down |
+| **Ends at a loss** | No stop on one share. The planned loss is 3,750 NOK each | Stop and review at 187,500 NOK. Not everything is sold, and nothing more is bought until the review is done, see "At the stop" below |
 | **Ends because the reason is gone** | The company leaves shipping, merges or is delisted. What replaces it is not written down | An idea has passed its test and needs the room in the limits |
 | **May start again when** | Not written down | After a review, by the owner's decision |
 
 **Where the length comes from:** the monthly review is the fund's rhythm. No other length was compared.
 
-**Two gaps are left:** what is sold at the stop, and what replaces a company that disappears. They have to be settled before they happen. A third, when buying back stops, is closed: see section 7.
+**One gap is left:** what replaces a company that disappears. It has to be settled before it happens.
+
+### At the stop
+
+On 23 December 2026 the owner said three things about this: do not close everything at 187,500 NOK, evaluate buying more of the shares that fell most, and close positions on margin that could add to the swings, opposite hedges among them. The steps below are our reading. Not buying before the review, and the check of each company, are our additions, and the owner can change them.
+
+1. **Close margin positions that add risk first.** Here we differ from the owner on one point: we would keep a hedge that gains when shares fall. Closing it in a slump leaves the shares unprotected, just when it is working. The basket has no margin positions today.
+2. **Sell nothing because of the stop, and buy nothing.** The code does this by itself, also if the account recovers. Purchases still waiting for a price are dropped. The monthly trim goes on: a position worth more than 12,500 NOK is still cut back to that. The daily check reports the stop until the review is recorded in the code.
+3. **Review each company:** has it enough cash, and low enough debt, to last through the slump? If not, sell it.
+4. **Buying more at a lower price is one of the choices in the review, never automatic.** The loss is then past the 37,500 NOK limit, so the owner approves the amount.
+
+What happened after shares like ours had already halved, in dollars with dividends:
+
+| Fall counted from | Reached | Fall by then | New money fell further | New money after 12 months | Shares |
+|---|---|---|---|---|---|
+| 23 June 2008 | 22 October 2008 | -63% | -31% | +18% | FRO, DHT, SBLK, SB |
+| 1 April 2010 | 20 July 2012 | -63% | -37% | -29% | the same four |
+| 20 January 2015 | 11 January 2016 | -54% | -18% | +60% | all but INSW |
+
+Three cases, all on companies that survived, so they decide nothing. The first two are the first day the group was 62.5% below its start, the third is the day the first rule reached the stop. The start matters: counted from 28 October 2010, the second case is reached on 13 December 2011, and new money then lost 38%. Months are calendar months, and the further fall is the lowest close within them. New money is split equally between the shares. Yahoo Finance prices, without costs. Separate calculation, code not kept.
 
 ## 7. Questions
 
