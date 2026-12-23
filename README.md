@@ -232,8 +232,9 @@ The share strategies come in this order:
 
 1. **Basket.** The four most traded tanker shares (FRO, DHT, INSW, STNG) and the four most traded dry bulk shares (SBLK, GNK, SB, PANL), by average dollar volume over the 30 days to 22 December 2026. Each gets 12,500 NOK, 100,000 NOK in all, reviewed monthly. This uses 30,000 of the 37,500 NOK loss limit and leaves room for one more full position. The basket claims no edge. Every other idea has to beat it. (Working rule, not reviewed by the owner.)
 2. **Trend rule.** Hold each half only while its index is above its 210-day average. Retest it unchanged on QuantConnect with merged and delisted companies. It passes with a t of at least 2.77 against the basket, because it is the ninth try on the same data (see [the pass mark](docs/agents.md#the-pass-mark)), if it is also no worse than the basket per unit of risk since 2018 and holds in the [calendar luck check](docs/agents.md#the-calendar-luck-check). That check was added on 23 December 2026, before the retest has run.
-3. **Events.** Canal and strait disruptions. Research only, until enough events are counted.
-4. **Pairs.** Last. The first form failed, see the [ideas tried](ideas/README.md).
+3. **Few new shares.** Hold the companies in each segment that issue the fewest new shares. [The rule](ideas/005-share-issuance/1-idea.md) is written and not run. It needs t = 2.81, and waits for a check of its data and for QuantConnect. It was ranked first on [the shortlist](ideas/shortlist.md).
+4. **Events.** Canal and strait disruptions. Research only, until enough events are counted.
+5. **Pairs.** Last. The first form failed, see the [ideas tried](ideas/README.md).
 
 ## Data notes
 
