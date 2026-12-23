@@ -22,6 +22,10 @@ function problems(text) {
     for (const row of rows(template, h)) if (!optional.includes(row) && !have.includes(row)) out.push(`${h} ${row}`);
   }
   if (/\{[^}\n]+\}/.test(text)) out.push("empty field");
+  const lines = text.split("\n"), divider = l => /^\|[-| ]+\|$/.test(l ?? "");
+  lines.forEach((l, i) => { // the row above a divider holds the column names, and may be blank
+    if (l.startsWith("|") && !divider(l) && !divider(lines[i + 1]) && l.split("|").slice(1, -1).some(c => !c.trim())) out.push("empty cell: " + l.split("|")[1].trim());
+  });
   return out;
 }
 
@@ -47,4 +51,6 @@ test("a skipped scenario, luck check, stage or field is found", () => {
   assert.deepEqual(problems(without("| **Ends at a loss**")), ["## 6. Ends at a loss"]);
   assert.deepEqual(problems(without("## 4.")).includes("headings"), true);
   assert.deepEqual(problems(filled + "\n{number}"), ["empty field"]);
+  // Only the fields filled in, and the kroner of one scenario left blank.
+  assert.deepEqual(problems(filled.replace(/^(\| E \|[^|]*\|)[^|]*\|/m, "$1 |")), ["empty cell: E"]);
 });

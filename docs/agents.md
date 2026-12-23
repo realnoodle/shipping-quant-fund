@@ -33,8 +33,10 @@ The owner asked on 23 December 2026 that every strategy is defended in writing: 
 - **After the historian** it asks whether the idea deserves money. An idea that missed its mark is dropped and gets no second version.
 - The analyst collects the arguments, and the historian supplies the strongest one against. The investment chief compares the two files. An objection that is missing from the defence, or marked settled without a number, means none.
 - The owner's questions are added to the last section. No trade is opened while one is open.
-- `test/defence.test.js` fails if a defence lacks a section, a scenario or a luck check, or still holds an empty field. It cannot tell whether the arguments are good.
-- The share basket claims no edge and was agreed before this rule. It has no defence yet.
+- **The pass mark and the defence are two decisions.** The mark in an idea's own rule decides whether the idea passed. The luck checks in the defence can only stop the paper money afterwards. They change no settled rule and add no try. Checks 5 (without the three best months) and 6 (twice the cost) were added on 23 December 2026, before the tests in issues 11, 42 and 58 had run.
+- **Checks 5 and 6 in the options test (issue 11):** a month is an entry month, with all its companies averaged first, as in the test's own rule. That handles trades that overlap. Twice the cost means twice the fees and share trading costs. The gap between bid and ask stays at its real size, because the test already pays all of it.
+- `test/defence.test.js` fails if a defence lacks a section, a scenario or a luck check, or still holds an empty field or cell. It cannot tell whether the arguments are good.
+- **The share basket** claims no edge, so checks 2 to 6 do not apply. They ask whether an edge is real. Its figures against cash and a broad share index are shown as information. Its past figures cover only companies that still exist, so check 7 is answered and stated as a weakness, but does not stop it. The analyst writes its defence before its first decision on 15 January 2027 (issue 62).
 
 The first example is [idea 5](../ideas/005-share-issuance/defence.md), before its test.
 

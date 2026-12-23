@@ -36,15 +36,15 @@ We would hold the shipping companies whose share count has grown least, and avoi
 | 1 | Were the rule and its pass mark written down before the first run? | Yes, on 23 December 2026 ([issue 58](https://github.com/realnoodle/shipping-quant-fund/issues/58)). No run yet | Yes |
 | 2 | Does it reach the mark, counting every idea tried? | Needs t = 2.81, as try number 10 | Not run yet |
 | 3 | Does it hold on other dates around the expiry? | Needs an average t of 1.96 over 21 dates | Not run yet |
-| 4 | Does it beat the simple alternative per unit of risk, after costs? | | Not run yet |
-| 5 | Is the profit still above the alternative's without the three best months, or trades? | | Not run yet |
-| 6 | Is it still ahead at twice the assumed cost? | The rule already plans a run at 1.0%, twice the assumed 0.5% | Not run yet |
+| 4 | Does it beat the simple alternative per unit of risk, after costs? | Not run yet | Not run yet |
+| 5 | Is the average difference from the alternative still above zero without its three best months? The three months in which the idea beat the alternative by most are taken out of both sides | Not run yet | Not run yet |
+| 6 | Is the average difference still above zero at twice the assumed cost, on both sides? | The rule already plans a run at 1.0%, twice the assumed 0.5%. It cannot change whether the idea passes, but it can stop the paper money | Not run yet |
 | 7 | Are companies that disappeared included? | They are in the rule. QuantConnect must have their prices | Not run yet |
-| 8 | Did the historian get the same main number separately? | | Not run yet |
-| 9 | How many independent bets are behind it? | At most 143 months. An assumed 12 to 25 companies that move closely together (average correlation 0.5) | |
-| 10 | How likely was a pass if the idea is worthless, and if it is true? | 0.2% if worthless, 3% for a true gain of 2% a year, 17% for 4%, 48% for 6% (modelled, with a slightly easier mark and more months than the real test) | |
-| 11 | What gain do we count on? | 2% a year above the alternative, after costs (assumed). Nothing has been measured. That is half of the 4% case | |
-| 12 | How long until paper trading could show it is wrong? | Decades. See below | |
+| 8 | Did the historian get the same main number separately? | Not run yet | Not run yet |
+| 9 | How many independent bets are behind it? | At most 143 months. An assumed 12 to 25 companies that move closely together (average correlation 0.5) | - |
+| 10 | How likely was a pass if the idea is worthless, and if it is true? | 0.2% if worthless, 3% for a true gain of 2% a year, 17% for 4%, 48% for 6% (modelled, with a slightly easier mark and more months than the real test) | - |
+| 11 | What gain do we count on? | 2% a year above the alternative, after costs (assumed). Nothing has been measured. That is half of the 4% case | - |
+| 12 | How long until paper trading could show it is wrong? | Decades. See below | - |
 
 **Why one good year proves nothing.** The analyst's simulation implies that the yearly difference between this idea and holding all the companies swings by about 8 percentage points (one standard deviation). Against a gain of 2 points:
 
@@ -62,7 +62,7 @@ Worked out from the simulation with a normal distribution, so modelled. With a t
 | Planned loss, by the owner's rule | -30,000 NOK | -30,000 NOK | 30% of 100,000 |
 | Bad year: 1 in 20 is worse | about -49,000 NOK | about the same or slightly smaller | Modelled, see below |
 | Average of the worst 2.5% of months | about -25,000 NOK | about the same or slightly smaller | Modelled, and too kind |
-| Worst month and deepest fall in the test | Not run | Not run | |
+| Worst month and deepest fall in the test | Not run | Not run | Not run yet |
 | Largest possible loss | -100,000 NOK | -100,000 NOK | Everything invested. No borrowing |
 
 The modelled rows assume no gain at all, volatility of 50% a share and a correlation of 0.5, the middle of the analyst's simulation. Ten equal shares then swing by about 37% a year. In that model the middle year is about -7% and 1 year in 20 is better than +72%.

@@ -39,7 +39,7 @@ At least as many arguments against as for, and never fewer than three. The stron
 
 ## 3. Skill or luck?
 
-One "no" among the first eight rows means no trade. "Not run yet" is allowed only before the test, and "does not apply" only where [How the agents work](agents.md) says so.
+The pass mark in the idea's own rule decides whether the idea passed. These checks decide whether it gets paper money: one "no" among the first eight rows means no trade. "Not run yet" is allowed only before the test, and "does not apply" only where [How the agents work](agents.md) says so.
 
 | | Check | Answer | Holds? |
 |---|---|---|---|
@@ -47,14 +47,14 @@ One "no" among the first eight rows means no trade. "Not run yet" is allowed onl
 | 2 | Does it reach the mark, counting every idea tried? | {t, mark, number of tries} | {...} |
 | 3 | Does it hold on other dates around the expiry? | {average t of 21 dates, needed 1.96} | {...} |
 | 4 | Does it beat the simple alternative per unit of risk, after costs? | {both numbers} | {...} |
-| 5 | Is the profit still above the alternative's without the three best months, or trades? | {with and without} | {...} |
-| 6 | Is it still ahead at twice the assumed cost? | {...} | {...} |
+| 5 | Is the average difference from the alternative still above zero without its three best months? The three months in which the idea beat the alternative by most are taken out of both sides | {with and without} | {...} |
+| 6 | Is the average difference still above zero at twice the assumed cost, on both sides? | {...} | {...} |
 | 7 | Are companies that disappeared included? | {how many} | {...} |
 | 8 | Did the historian get the same main number separately? | {both numbers} | {...} |
-| 9 | How many independent bets are behind it? | {trades or months, companies, how closely they move together} | |
-| 10 | How likely was a pass if the idea is worthless, and if it is true? | {two chances, and the size of gain assumed} | |
-| 11 | What gain do we count on? | {measured gain, cut by at least half unless a reason is given} | |
-| 12 | How long until paper trading could show it is wrong? | {years} | |
+| 9 | How many independent bets are behind it? | {trades or months, companies, how closely they move together} | - |
+| 10 | How likely was a pass if the idea is worthless, and if it is true? | {two chances, and the size of gain assumed} | - |
+| 11 | What gain do we count on? | {measured gain, cut by at least half unless a reason is given} | - |
+| 12 | How long until paper trading could show it is wrong? | {years} | - |
 
 **If the idea bets on a gap closing** (statistical arbitrage in currencies, commodities or shares), also answer these. Removing the market takes away swings, not luck: a pair can be found by searching, like any other rule.
 
@@ -69,11 +69,11 @@ What the rare, bad outcomes look like, and why the planned loss is not the worst
 
 | | Position | Simple alternative | Label |
 |---|---|---|---|
-| Planned loss, by the owner's rule | {NOK} | {NOK} | |
-| Bad year: 1 in 20 is worse | {NOK} | {NOK} | |
-| Average of the worst 2.5% of months | {NOK} | {NOK} | |
-| Worst month and deepest fall in the test | {NOK} | {NOK} | |
-| Largest possible loss | {NOK} | {NOK} | |
+| Planned loss, by the owner's rule | {NOK} | {NOK} | {...} |
+| Bad year: 1 in 20 is worse | {NOK} | {NOK} | {...} |
+| Average of the worst 2.5% of months | {NOK} | {NOK} | {...} |
+| Worst month and deepest fall in the test | {NOK} | {NOK} | {...} |
+| Largest possible loss | {NOK} | {NOK} | {...} |
 
 - **Can we lose more than planned? How?** {yes or no, and the mechanism}
 - **What falls at the same time?** {our other positions, and the sum}
@@ -86,16 +86,16 @@ A to I are the same for every idea, so that ideas can be compared and nobody pic
 
 | | What happens | Position, NOK | Alternative, NOK | Share of account | Inside the limits? | Chance, and label |
 |---|---|---|---|---|---|---|
-| A | **Nothing.** Shares flat for a year, no edge. Only costs | | | | | |
-| B | **Works a little.** Shares flat for a year, with the gain from row 11 above | | | | | |
-| C | **Works in a good market.** Shares up 30% in a year, with the same gain | | | | | |
-| D | **Planned fall.** Every share falls 30% | | | | | |
-| E | **Slump.** Every share falls 35% in a month and selling costs three times as much | | | | | |
-| F | **One company fails.** The largest holding goes to zero | | | | | |
-| G | **The idea is wrong.** Shares flat, and it trails the alternative by two standard deviations of a year's difference | | | | | |
-| H | **The krone.** The dollar loses 10% against it, shares flat | | | | | |
-| I | **What takes us to the stop?** The fall that brings the account to 187,500 NOK | | | | | |
-| J | **{Worst for this idea}** | | | | | |
+| A | **Nothing.** Shares flat for a year, no edge. Only costs | {...} | {...} | {...} | {...} | {...} |
+| B | **Works a little.** Shares flat for a year, with the gain from row 11 above | {...} | {...} | {...} | {...} | {...} |
+| C | **Works in a good market.** Shares up 30% in a year, with the same gain | {...} | {...} | {...} | {...} | {...} |
+| D | **Planned fall.** Every share falls 30% | {...} | {...} | {...} | {...} | {...} |
+| E | **Slump.** Every share falls 35% in a month and selling costs three times as much | {...} | {...} | {...} | {...} | {...} |
+| F | **One company fails.** The largest holding goes to zero | {...} | {...} | {...} | {...} | {...} |
+| G | **The idea is wrong.** Shares flat, and it trails the alternative by two standard deviations of a year's difference | {...} | {...} | {...} | {...} | {...} |
+| H | **The krone.** The dollar loses 10% against it, shares flat | {...} | {...} | {...} | {...} | {...} |
+| I | **What takes us to the stop?** The fall that brings the account to 187,500 NOK | {...} | {...} | {...} | {...} | {...} |
+| J | **{Worst for this idea}** | {...} | {...} | {...} | {...} | {...} |
 
 Why 30% and 35%: 30% is the owner's planned loss for a share. Four dry bulk shares fell 34.8% between 24 February and 23 March 2020 ([idea 1](../ideas/001-freight-divergence/3-objections.md)). The 10% for the dollar and the higher selling cost are assumptions.
 
