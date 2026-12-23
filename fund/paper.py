@@ -18,10 +18,11 @@ def fill(account, pending, prices, day, cost):
     return left
 
 
-def run(signal, days, closes, groups, *, cash, amount, cost, start, paid=None, dividends=None):
+def run(signal, days, closes, groups, *, cash, amount, cost, start, paid=None, dividends=None, decide=None):
     """Replays a signal from `start`. days: sorted trading dates. closes: as in signals.py, one entry per day.
     paid: the prices traded at, when they differ from the adjusted closes that the signal reads. dividends: {ticker: [per share, ...]}
     on ex-dividend days, before tax, paid that day on what was held the day before. Use it only together with unadjusted `paid`.
+    decide: the dates on which it decides, instead of the monthly expiries.
     Returns the account: cash, holdings, every decision and trade, and its value at each close (a missing price keeps the last one)."""
     paid = paid or closes
     account = {"cash": cash, "holdings": {}, "decisions": [], "trades": [], "values": []}
@@ -37,7 +38,7 @@ def run(signal, days, closes, groups, *, cash, amount, cost, start, paid=None, d
         if day < start:
             continue
         account["values"].append((day, account["cash"] + sum(n * last[t] for t, n in account["holdings"].items())))
-        if is_expiry(day, is_open):
+        if day in decide if decide is not None else is_expiry(day, is_open):
             known = {t: c[: i + 1] for t, c in closes.items()}
             pending = orders(signal(known, groups), prices, account["holdings"], amount)
             account["decisions"].append({"date": day.isoformat(), "orders": pending})
