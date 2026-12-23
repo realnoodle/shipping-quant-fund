@@ -17,6 +17,20 @@ The README of the repository describes four earlier checks (freight, oil, last m
 
 Source of the figures: Yahoo Finance daily prices, up to 18 December 2026 for idea 1 and 22 December 2026 for ideas 2 to 4.
 
+## Calendar luck of the trend rule
+
+Background for idea 3, run once on 23 December 2026 after the check was written in issue 54. It could not make the idea pass and is not counted as a try.
+
+| | t against the basket, per unit of risk |
+|---|---|
+| Average of 21 decision dates | -0.11, needed 1.96 |
+| Lowest, middle and highest single date | -0.77, -0.22 and 0.59 |
+| The expiry date itself | -0.17 |
+
+16 of the 21 dates were negative. **The date hardly matters here: the trend rule shows no advantage on any of them.** The first test's t of 1.53 came from 2010 to 2017 (2.54, against -0.71 since 2018), and this run covers only the 119 full months from January 2017 to November 2026. It uses the eight basket shares, all of which still exist, a cost of 0.3% of each trade and Yahoo Finance prices up to 21 December 2026. A separate calculation with fractional shares also gave -0.11 for the average.
+
+The retest in issue 42 stays as agreed, with its rule unchanged. It now also has to pass this check.
+
 ## About the trial with idea 1
 
 This was the first run of the agents, for the expiry of 18 December 2026.
@@ -34,6 +48,6 @@ The risk officer was then started by name, with only its reading tools, and give
 
 The quant developer joined on 22 December 2026. For its trial it wrote idea 1 again in Python, from the idea file alone and without opening the earlier code or result. Run on the same prices, its code gave the same t of 1.026, the same 15 signal dates and the same 87 other months. This checks the developer, not the idea, which stays dropped. The trial code is not kept.
 
-- A general agent followed the developer's file, because the session had not loaded the new agent yet. It had more tools than the role allows.
+- A general agent followed the developer's file, because the session had not loaded the new agent yet. It had more tools than the role allows. The developer was started by name later that day, with only its listed tools.
 - It asked about two things the idea file leaves out: a volume filter and the size of a position. The researcher now has to state the lowest daily volume.
 - Nothing has run on QuantConnect.
