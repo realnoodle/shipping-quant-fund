@@ -14,7 +14,7 @@ Each idea gets a folder, `ideas/<number>-<name>/`. Every step is a file, and eac
 |---|---|---|---|
 | 1 | `shipping-researcher` | `1-idea.md` | The rule has a pass mark and is posted on the issue before any test |
 | 2a | `quant-developer` | `2-code.md`. The code and tests go where `CLAUDE.md` says | Every sentence of the rule has code and a test on made-up prices |
-| 2b | `options-quant` | `2-result.md` | The rule was run exactly as written |
+| 2b | `options-quant` | `2-result.md` | The rule was run exactly as written. If it reached its mark, the calendar luck check was run too |
 | 3 | `historian` | `3-objections.md` | The main number has been worked out a second time |
 | 4 | `risk-officer` | `4-risk.md` | The position is inside the limits, or there is no position |
 | 5 | `investment-chief` | `5-decision.md` | Always ends in a paper trade or none |
@@ -51,6 +51,19 @@ Let k be the number of tries on the same kind of data, including the new one. Th
 - Tries overlap, which makes the mark stricter than necessary. We do not discount for that, because the discount would be one more number to choose.
 - Share prices and option prices are counted separately. The current counts are in [ideas/README.md](../ideas/README.md).
 - An options test judged by resampling uses an interval instead of a t-value. The first one uses 95%, so its lower end is the 2.5th percentile. Later ones leave out 2.5% / k at the lower end.
+
+## The calendar luck check
+
+A monthly rule trades on one day of the month, and moving that day can turn a good result into a poor one. Idea 1 gave a negative t in 7 of 11 versions. Every monthly rule that reaches its pass mark therefore also has to hold on other dates. The check was written down in issue 54 before its first run. It also applies to the trend retest (issue 42), which has not run.
+
+- Run the unchanged rule 21 times, deciding from 10 trading days before the monthly expiry to 10 after it. That covers more than nine in ten trading days. Trades follow at the next close, with the same costs. Do the same with the simple alternative.
+- Average the daily profits of the 21 versions, as if the money were split equally over the dates. Divide by the standard deviation, subtract the same for the alternative, and add up per calendar month.
+- **The t-value of those monthly differences must be at least 1.96,** the mark for a single try, because this is no new idea.
+- Report the lowest, middle and highest t of the 21 as well. Never choose the best date.
+
+It can only fail an idea, so it does not count as a try. A failed check is not a reason to change the rule and try again. It does not help against a mistake that all 21 versions share, such as missing companies or a period that happened to suit the rule. Cash earns no interest in it, which slightly favours the side with more money in shares.
+
+`fund/calendar_luck.py` does the work for any signal in `fund/signals.py`. `python3 -m scripts.calendar_luck` runs it on the trend rule.
 
 ## What holds when the agents are wrong
 
