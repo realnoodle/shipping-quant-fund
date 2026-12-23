@@ -8,7 +8,7 @@ const headings = text => text.match(/^## .*$/gm) || [];
 // The first cell of every row, by section: scenarios A to J, luck checks 1 to 12, the stages of a trade.
 const rows = (text, heading) => {
   const section = text.split(/^(?=## )/m).find(s => s.startsWith(heading)) || "";
-  return [...section.matchAll(/^\| *(?:\*\*)?([A-J]|\d+|[^|*<]+?)(?:\*\*)? *\|/gm)].map(m => m[1]);
+  return [...section.matchAll(/^\| *(?:\*\*)?([A-J]|\d+|[^|*{]+?)(?:\*\*)? *\|/gm)].map(m => m[1]);
 };
 const FIXED = ["## 3.", "## 4.", "## 5.", "## 6."];
 const optional = ["Kind", "A gap that should close (statistical arbitrage)", "Trend", "Choosing between companies",
@@ -21,7 +21,7 @@ function problems(text) {
     const have = rows(text, h);
     for (const row of rows(template, h)) if (!optional.includes(row) && !have.includes(row)) out.push(`${h} ${row}`);
   }
-  if (/<[^>\n]+>/.test(text)) out.push("empty field");
+  if (/\{[^}\n]+\}/.test(text)) out.push("empty field");
   return out;
 }
 
@@ -39,12 +39,12 @@ test("every defence is complete", () => {
 });
 
 test("a skipped scenario, luck check, stage or field is found", () => {
-  const filled = template.replace(/<[^>\n]+>/g, "filled in");
+  const filled = template.replace(/\{[^}\n]+\}/g, "filled in");
   assert.deepEqual(problems(filled), []);
   const without = start => filled.split("\n").filter(l => !l.startsWith(start)).join("\n");
   assert.deepEqual(problems(without("| F |")), ["## 5. F"]);
   assert.deepEqual(problems(without("| 5 |")), ["## 3. 5"]);
   assert.deepEqual(problems(without("| **Ends at a loss**")), ["## 6. Ends at a loss"]);
   assert.deepEqual(problems(without("## 4.")).includes("headings"), true);
-  assert.deepEqual(problems(filled + "\n<number>"), ["empty field"]);
+  assert.deepEqual(problems(filled + "\n{number}"), ["empty field"]);
 });
