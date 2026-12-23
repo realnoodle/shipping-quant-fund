@@ -12,7 +12,7 @@ The rule is in [1-idea.md](1-idea.md). Figures marked *tested* come from [basket
 
 ## 1. In short
 
-We hold eight shipping shares to learn what shipping gives without any skill. We count on no gain above a broad share index. The planned loss is 30,000 NOK, and in the past ten years it would have been enough in most years but not all. **The weakest point is the monthly buying-back:** each month we buy more of what has fallen, so in a long slump the loss grows far past the plan. From January 2015 to February 2016 the same rule lost about 84,000 NOK with only seven of the shares. It starts on 15 January and has no end of its own. We ask for the paper trade, once the owner has decided whether to keep buying back after a fall.
+We hold eight shipping shares to learn what shipping gives without any skill. We count on no gain above a broad share index. The planned loss is 30,000 NOK, and in the past ten years it would have been enough in most years but not all. **The weakest point is the monthly buying-back:** each month we buy more of what has fallen, so in a long slump the loss grows far past the plan. From January 2015 to February 2016 the same rule lost about 84,000 NOK with only seven of the shares. It starts on 15 January and has no end of its own. We ask for the paper trade, and for the owner to decide by 19 February whether to keep buying back after a fall.
 
 ## 2. For and against
 
@@ -65,7 +65,7 @@ Past figures: December 2016 to December 2026, eight surviving companies, in kron
 | Slump | Lowest point with buying back | Lowest point without buying after a fall | Label |
 |---|---|---|---|
 | January 2015 to February 2016, seven of the shares, 87,500 NOK | -84,400 NOK | -48,200 NOK | Tested |
-| June 2008 to March 2009, the four shares that existed (FRO, DHT, SBLK, SB) | -116% of the amount | -74% (nothing sold or bought after the start) | Tested in dollars, Yahoo Finance, without costs. Separate calculation, code not kept |
+| June 2008 to March 2009, the four shares that existed (FRO, DHT, SBLK, SB) | About -111 to -116% of the amount | About -72 to -74% (nothing sold or bought after the start) | Tested in dollars, Yahoo Finance, without costs. Two separate calculations, ours and the reviewer's, that treat dividends differently. Code not kept |
 
 - **What falls at the same time?** All eight. The basket is the only position, so nothing in the account offsets it. The 150,000 NOK in cash does not fall.
 - **Can we get out?** Yes, as far as we know. We hold about 1,250 dollars of each. The price in a panic is not known.
@@ -96,7 +96,7 @@ D to J do not include costs, except E. Dividends are left out.
 
 | | One trade | The whole strategy |
 |---|---|---|
-| **Starts when** | Decided at the close on 15 January 2027, bought at the close on 19 January, because 18 January is a US holiday | The owner's question in section 7 is answered |
+| **Starts when** | Decided at the close on 15 January 2027, bought at the close on 19 January, because 18 January is a US holiday | 15 January 2027, as planned. The first purchase buys nothing back, so the owner's question in section 7 first matters at the expiry of 19 February 2027. **Without an answer by then, no more is bought of a share below its average price paid.** The code does not do this yet ([issue 64](https://github.com/realnoodle/shipping-quant-fund/issues/64)) |
 | **Does not start when** | A share or the krone rate has no price that day | The daily check reports a problem that nobody has explained |
 | **Normal length** | One month at a time, renewed without end | Twelve expiries, as in the README |
 | **Longest length** | None. A share is held for as long as the basket is | Defended again after twelve expiries, in January 2028 (proposed, not reviewed) |
@@ -107,12 +107,13 @@ D to J do not include costs, except E. Dividends are left out.
 
 **Where the length comes from:** the monthly review is the fund's rhythm. No other length was compared.
 
-**Three gaps this shows:** when buying back stops, what is sold at the stop, and what replaces a company that disappears. The first matters most and is asked below. The others can be settled later, but before they happen.
+**Three gaps this shows:** when buying back stops, what is sold at the stop, and what replaces a company that disappears. The first matters most and is asked below, for an answer by 19 February 2027. The others can be settled later, but before they happen.
 
 ## 7. Questions
 
 | Asked by | Question | Answer | Open? |
 |---|---|---|---|
-| Author | Should the basket keep buying more of a share that has fallen below what we paid? | For the owner. **Proposed: no.** The planned loss then stays at about 30,000 NOK. In the past ten years that would have cost about 3,800 NOK a year in profit (28,600 instead of 32,400). In the 2015 to 2016 slump the lowest point would have been -48,200 instead of -84,400 (tested) | Yes |
+| Author | Should the basket keep buying more of a share that has fallen below what we paid? | For the owner. **Proposed: no.** The planned loss then stays at about 30,000 NOK. In the past ten years that would have cost about 3,800 NOK a year in profit (28,600 instead of 32,400). In the 2015 to 2016 slump the lowest point would have been -48,200 instead of -84,400 (tested). "No" was preferred after seeing that one slump, and it earned less over the ten years. The answer is needed by 19 February 2027 | Yes, for buying back only. It does not hold up the first purchase |
+| Reviewer | Is it still the same yardstick if the answer is no? | No. The tests of ideas keep the basket that is reset every month, because their rules say so. The paper basket would then be a separate, more careful version, and the two must not be mixed when results are compared | No |
 | Author | Would it be enough to skip only the purchases that break the 37,500 limit? | Hardly. The lowest point in 2016 would still have been -76,900 (tested) | No |
 | Author | Why put paper money in something with no edge? | To have a running measure and to learn our real costs. Nothing is lost but pretend money, but the same rule with real money would need a better reason | No |
