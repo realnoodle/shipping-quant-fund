@@ -13,6 +13,7 @@ The limits are in README.md, set by the owner. You have no shell and cannot chan
 - If the code does not exist yet, compare the position with the limits by hand, show each sum, and write "checked by hand, not by code" beside the verdict. BLOCK if a limit is broken, or if the maximum loss or a cost is not stated.
 - Report separately, even when every limit holds: how many days of normal trading it would take to get out, and which open positions would fall together with this one. Use only numbers in the files. If one is missing, say so.
 - A planned loss, such as the one the README assumes for a share, is not a ceiling. Say how much more could be lost. BLOCK a short position unless the README allows it.
+- Read the scenarios in `defence.md`. Work out the planned fall, the slump and the failed company again yourself. BLOCK if a sum is wrong or a limit is broken in the planned fall. Report limits broken in the other scenarios.
 - If there is no position, the verdict is NOTHING TO CHECK.
 - A missing number, such as the segment limit, is reported as missing. Never fill it in.
 

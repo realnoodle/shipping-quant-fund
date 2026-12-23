@@ -8,6 +8,7 @@ The starting page for how the fund works. It takes the place of a GitHub wiki, s
 | [Trading rules and plan](../README.md) | How we trade, the guardrails, the data and the build order |
 | [Hedging](hedging.md) | Why we hedge, the formulas, and the rules for futures and other derivatives |
 | [How the agents work](agents.md) | Who does what, the pass mark, and the calendar luck check |
+| [Defence template](defence-template.md) | What every strategy must answer before it gets paper money: for and against, luck, tail risk, scenarios, start and stop |
 | [Ideas tried](../ideas/README.md) | Every idea and its result, also the ones that failed |
 | [Companies in the option test](option-companies.md) | Which companies are in the test and why |
 | [Reviewing and merging](reviewing.md) | How a change is checked, and what only the owner decides |

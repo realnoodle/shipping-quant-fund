@@ -22,7 +22,7 @@ Who is on the other side, and why they would leave this money behind.
 ## Data
 Each series, its source, its first date, and when each value becomes known.
 ## Rule
-Signal, entry, exit, holding period, companies, and what happens when data is missing. Every number is given.
+Signal, entry, exit, holding period, longest holding period, companies, when the whole strategy is given up, and what happens when data is missing. Every number is given.
 ## Cost assumption
 Fees, the gap between bid and ask, and the lowest daily volume you would trade.
 ## Compared with
