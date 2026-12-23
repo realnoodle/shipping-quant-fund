@@ -12,7 +12,7 @@ The rule is in [1-idea.md](1-idea.md). It has not been run.
 
 ## 1. In short
 
-We would hold the shipping companies whose share count has grown least, and avoid those that keep selling new shares. It should pay because owners raise money and order ships in good years, and the investors who pay for that tend to lose. We count on about 2,000 NOK a year more than holding all the companies, on 100,000 NOK. A slump would cost about 36,000 NOK, almost the same as holding all of them, because this idea picks shares but does not protect them. It starts only after a pass, is reviewed at every monthly expiry, and has no loss stop in its rule. The weakest point is that even if it works, one year of results would look mostly like luck. We ask for the test, and only if the free check of share counts passes. We do not ask for money.
+We would hold the shipping companies whose share count has grown least, and avoid those that keep selling new shares. It should pay because owners raise money and order ships in good years, and the investors who pay for that tend to lose. We count on about 2,000 NOK a year more than holding all the companies, on 100,000 NOK. A slump would cost about 36,000 NOK, almost the same as holding all of them, because this idea picks shares but does not protect them. It starts only after a pass, is reviewed at every monthly expiry, and has no loss stop in its rule. The weakest point is that even if it works, one year of results would look mostly like luck. We ask for the test. The free check of share counts has passed, at [about 95%](data-count.md) against a line of 80%. We do not ask for money.
 
 ## 2. For and against
 
@@ -116,12 +116,12 @@ The left column is the rule in [1-idea.md](1-idea.md). In the right column, the 
 
 | Step | It ends if |
 |---|---|
-| Count of usable share counts | Fewer than 80% of company-months |
+| Count of usable share counts | Fewer than 80% of company-months. **Passed on 23 December 2026** with [about 95%](data-count.md), 95% range about 85 to 99% |
 | The one test | t below 2.81. No variants |
 | 21 other dates | Average t below 1.96 |
 | Years kept aside, from January 2024 | Average difference not above zero |
 
-**What this table shows:** the rule says clearly when a holding starts and ends, but not when the strategy should be given up once it runs. That gap has to be closed before the test.
+**What this table shows:** the rule says clearly when a holding starts and ends, but it did not say when the strategy should be given up once it runs. [1-idea.md](1-idea.md#position-if-it-ever-passes) now takes over the proposals above. The owner has not reviewed them.
 
 ## 7. Questions
 
