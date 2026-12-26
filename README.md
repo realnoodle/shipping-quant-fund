@@ -1,10 +1,12 @@
 # Mini quant fund: shipping
 
-A miniature hedge fund that studies one industry, shipping, and trades it on paper. Shares come first. Options, futures and other derivatives are tools around them, above all for hedging. It follows the forces that move freight rates, turns them into ideas with a planned loss, and reviews every position on the monthly option expiry date. No real orders are placed. What the fund is and how it works is in [the mandate](docs/mandate.md). If the two differ, the rules here win. All pages are listed in [the handbook](docs/README.md).
+During the Christmas season of 2026, I decided I wanted to create a research project. I am by all means no expert nor do I claim to be one; I am simply intrigued and wish to learn. For full transparency: Designed and directed by me, coded alongside with Claude.
+
+I decided therefore to construct a "miniature hedge fund" that studies one industry, shipping, and trades it on paper. Shares come first. Options, futures and other derivatives are tools around them, above all for hedging. The idea sprang to mind given OSEBX / OBX's rather infamous track record during volatile periods in the markets. It follows the forces that move freight rates, turns them into ideas with a planned loss, and reviews every position on the monthly option expiry date. No real orders are placed. What the fund is and how it works is in [the mandate](docs/mandate.md). If the two differ, the rules here win. All pages are listed in [the handbook](docs/README.md).
 
 Other sectors come later, and only if shipping goes well. Salmon is first in line.
 
-## Why shipping
+## Why shipping?
 
 - Its shares react to forces we can follow: oil, trade, wars, canals, interest rates and the number of ships.
 - Much of that data is free.
@@ -41,25 +43,25 @@ Weekly data, January 2015 to 18 December 2026, unless stated:
 - **Shipping shares fall when fear rises, but less reliably than the whole market.** The weekly correlation with changes in the VIX is -0.35 for the eight basket shares, -0.22 for the tankers and -0.38 for dry bulk, against -0.69 for the S&P 500 (505 weeks, December 2016 to December 2026, Yahoo Finance). Starting the weeks on another day gives -0.26 to -0.41 for the basket. These are moves in the same week, not a signal. `python3 -m scripts.basket_defence` recomputes them.
 - **Explaining is not predicting.** Last month's freight move did not predict next month's shares. Neither did oil, or last month's or last year's winners. An edge still has to be found.
 
-## How we trade
+## How we would trade
 
 | Rule | Reason |
 |---|---|
 | The loss we plan for is known and within the limits before a position is opened | No naked calls |
-| The fund leans long | Shorts are allowed on paper only, see below |
+| The fund leans long | Shorts are allowed on paper only; see below |
 | Derivatives hedge the shares, on paper | They should raise the return for the risk we take, for example by capping losses. See [Hedging](docs/hedging.md) |
-| One broker is assumed, Saxo | Shares can then cover options |
+| One broker is assumed | Shares can then cover options |
 | Examples and tests use several companies, not one | One company's shares or options can behave unlike the rest |
-| Options are traded in New York | Frontline trades about 23,500 option contracts a day there, against about 160 in Oslo |
+| Options are traded in New York due to the rather illiquid options market at OSEBX / OBX | e.g., Frontline trades about 23,500 option contracts a day there, against about 160 in Oslo |
 | Buy options with about six months left, close them with at least two months left | Time costs less per month, see below |
 | Every position is reviewed on the monthly expiry date | A fixed rhythm, not a reaction to news |
 | Two-part positions are checked before every ex-dividend date | The option we sold can be exercised early, which would leave us short the shares and owing the dividend |
 
-"Monthly expiry" is our review date, not the length of the contract. Twelve expiries means one year of paper trading.
+"Monthly expiry" is our review date, not the length of the contract. Twelve expiries mean one year of paper trading.
 
 ### Paper account and limits
 
-The account is 250,000 NOK of pretend money. The owner set these limits:
+The account is 250,000 NOK of simulated capital, some may say I am a cheapskate even here. I've set these limits:
 
 | Limit | Share of the starting account | Amount |
 |---|---|---|
@@ -67,7 +69,7 @@ The account is 250,000 NOK of pretend money. The owner set these limits:
 | Maximum loss across all open positions | 15% | 37,500 NOK |
 | Stop and review when the account has fallen | 25% | at 187,500 NOK, a loss of 62,500 NOK. Not everything is sold, and nothing more is bought until the review is done, see [the steps](ideas/000-basket/defence.md#at-the-stop) |
 
-**Loss on a share, decided by the owner:** a 30% fall counts as the planned loss. One share position is therefore at most 25,000 NOK, and shares are at most 125,000 NOK in total. A fall beyond 30% breaks the limit, and it happens: twelve tanker and dry bulk shares fell more than 30% between two monthly expiries in 1.5% of 2,448 cases from 2010 to December 2026. The worst single day was -41%. These are companies that still exist, so the true figure is probably higher (Yahoo Finance prices).
+**Loss on a share, decided by me:** a 30% fall counts as the planned loss, this is reflective of the account size. One share position is therefore at most 25,000 NOK, and shares are at most 125,000 NOK in total. A fall beyond 30% breaks the limit, and it happens: twelve tanker and dry bulk shares fell more than 30% between two monthly expiries in 1.5% of 2,448 cases from 2010 to December 2026. The worst single day was -41%. These are companies that still exist, so the true figure is probably higher (Yahoo Finance prices).
 
 A limit per segment, such as tankers or dry bulk, is also needed. Its number is still open.
 
