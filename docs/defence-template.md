@@ -126,7 +126,7 @@ What usually decides, by kind of strategy:
 | Trend | The price crosses its level | Until it crosses back | There is usually no other reason |
 | Choosing between companies | On the monthly review | Until a later review drops the company | The figure it was chosen on was wrong or is out of date |
 | Event, such as a canal closing | The event is confirmed, not rumoured | Until the effect should be in the price | The event ends or turns out differently |
-| Options | Cost and price pass the rules in the [README](../README.md#how-we-trade) | At least two months before expiry it is closed | A dividend makes early exercise likely |
+| Options | Cost and price pass the rules in the [README](../README.md#how-we-would-trade) | At least two months before expiry it is closed | A dividend makes early exercise likely |
 | Hedge | The risk exists | As long as the risk, never longer | It costs more than holding fewer shares |
 
 ## 7. Questions
