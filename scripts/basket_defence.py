@@ -109,6 +109,27 @@ def with_vix(prices, start="2016-12-01"):
         print(f"  {name}: correlation {correlation(moves, vix):.2f}, average {fmean(jumps):.1%} when the VIX jumped, fell in {sum(m < 0 for m in jumps)}")
 
 
+def around_hormuz(prices, before="2026-02-27", start="2016-12-01"):
+    """Added on 28 December 2026 for scenarios K and L. Equal weights, in dollars, without dividends. Per half of the basket: its worst and best
+    month between two expiries, and the fall that would bring it back to its price before ships stopped using the strait (1 March 2026).
+    Added the same day after review: both halves and the S&P 500 in the months behind K and L, and in the partial reopening of June 2026."""
+    days = [r[0] for r in prices["SPY"] if r[0] >= start]
+    trading = {date.fromisoformat(d) for d in days}
+    marks = [d for d in days if is_expiry(date.fromisoformat(d), trading.__contains__)]
+    print(f"\nEach half between two expiries, {len(marks) - 1} months, {marks[0]} to {marks[-1]}")
+    for name, members in BASKET.items():
+        close = {t: {r[0]: r[1] for r in prices[t]} for t in members}
+        months = [(fmean(close[t][b] / close[t][a] - 1 for t in members), b) for a, b in zip(marks, marks[1:])]
+        newest = min(max(c) for c in close.values())
+        back = fmean(close[t][before] / close[t][newest] - 1 for t in members)
+        print(f"  {name}: worst {min(months)[0]:.1%} (to {min(months)[1]}), best {max(months)[0]:.1%} (to {max(months)[1]}), from {newest} back to {before} {back:.1%}")
+    row = {t: {r[0]: r for r in prices[t]} for t in ["SPY", *(t for m in BASKET.values() for t in m)]}
+    for label, column, a, b in (("Month of K", 1, "2020-01-17", "2020-02-21"), ("Month of L", 1, "2020-03-20", "2020-04-17"),
+                                *(("June 2026, with dividends", 2, "2026-06-16", b) for b in ("2026-06-24", "2026-06-26", "2026-07-08"))):
+        moves = {name: fmean(row[t][b][column] / row[t][a][column] - 1 for t in m) for name, m in {**BASKET, "S&P 500": ["SPY"]}.items()}
+        print(f"  {label}, {a} to {b}: " + ", ".join(f"{name} {move:.1%}" for name, move in moves.items()))
+
+
 def main():
     _, (days, adjusted, paid, dividends, _) = load()
     prices = json.loads((RAW / "prices.json").read_text())
@@ -146,6 +167,7 @@ def main():
         ten = top_ups(days, paid, dividends, marks, marks[0], marks[-1], rule)
         print(f"  {rule}: January 2015 to December 2016, seven shares {slump[0]:,.0f}, {slump[1]:,.0f} on {slump[2]}. Ten years, eight shares {ten[0]:,.0f}, {ten[1]:,.0f}")
     with_vix(prices)
+    around_hormuz(prices)
 
 
 if __name__ == "__main__":
