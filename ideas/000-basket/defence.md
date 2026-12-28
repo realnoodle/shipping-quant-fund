@@ -4,7 +4,7 @@
 |---|---|
 | Version | Before the first purchase. There is no test to pass, because the basket claims no edge |
 | Written by, on | The project's Claude session in the analyst's place, 23 December 2026. The historian agent worked on its own, see [the case against](3-objections.md) |
-| Newest price used | 21 December 2026, Yahoo Finance. **All past figures cover companies that still exist,** which makes them look better than they should |
+| Newest price used | 21 December 2026, Yahoo Finance. 24 December for scenarios K and L. **All past figures cover companies that still exist,** which makes them look better than they should |
 | Rule changed since | On 23 December 2026 the owner answered the question in section 7: no more is bought of a share that has fallen. "First rule" below means a full reset to 12,500 NOK every month |
 | Position defended | FRO, DHT, INSW, STNG, SBLK, GNK, SB and PANL, 12,500 NOK each, 100,000 NOK in all. Reviewed monthly from 15 January 2027 |
 | Kind of strategy, and why this kind | Holding, without choosing. It is the measure for every other share idea, and it shows whether our costs and routines work |
@@ -74,7 +74,7 @@ Past figures: December 2016 to December 2026, eight surviving companies, in kron
 
 ## 5. Scenarios
 
-D to J do not include costs, except E. Dividends are left out.
+D to L do not include costs, except E. Dividends are left out.
 
 | | What happens | Position, NOK | Alternative, NOK | Share of account | Inside the limits? | Chance, and label |
 |---|---|---|---|---|---|---|
@@ -88,10 +88,21 @@ D to J do not include costs, except E. Dividends are left out.
 | H | **The krone.** The dollar loses 10% against it, shares flat | -10,000 | -10,000 | -4.0% | Yes | Not known |
 | I | **What takes us to the stop?** The fall that brings the account to 187,500 NOK | -62,500 | -62,500 | -25.0% | At the stop | A fall of 62.5%. Opened at each of 108 past expiries, the account's lowest point within a year was 205,300 (tested) |
 | J | **2015 again.** A slump of a year | -55,000 | +6,000 | -22.1% | **No,** past the 37,500 planned, but short of the stop | Happened once in the twelve years of prices we have (tested with seven shares, scaled to eight). First rule -96,000 |
+| K | **The Strait of Hormuz reopens and tankers fall.** The four tankers fall 31% in a month, dry bulk flat | -15,500 | 0 | -6.2% | Yes | Not known. The size is the worst month of the four tankers, to 21 February 2020 (tested, dollars) |
+| L | **The strait reopens and tankers rise.** The four tankers rise 41% in a month, dry bulk flat | +20,700 | 0 | +8.3% | Yes | Not known. The size is their best month, to 17 April 2020 (tested, dollars) |
 
 **The sums.** A is 300 to buy, 300 to sell and 280 for a year of monthly changes, at 0.3% of each trade. The alternative is 300, 300 and 150. C adds 30,000 to A. The alternative in D is the average of the index in the basket's five worst months, and in E it is the index's own worst month, to 20 March 2020. E is 35,000 plus 0.9% of the remaining 65,000. J is -48,300 times 100,000 / 87,500, and the index over the same days, to 10 February 2016.
 
-**What the table says:** a single bad month stays within the limits. A slump of a year like 2015 does not, even without buying after a fall, though it stops short of the review. J decides, not D.
+K is 30.9% and L is 41.3% of the 50,000 NOK in tankers. Both months come from the 120 between expiries from December 2016 to December 2026, equal weights, Yahoo Finance prices.
+
+**Why K and L were added, 28 December 2026.** A to J were fixed earlier and are unchanged. Hormuz has been almost closed since 1 March 2026, when recorded ships fell from 57 to 20 in a day and then to 4 (IMF PortWatch, all ship types, newest count 13 December 2026). A Kpler analyst told [Reuters on 22 December](https://boereport.com/2026/12/22/supertanker-rates-likely-to-stay-elevated-after-soaring-in-2026/) that war risk, not the number of ships, set tanker rates in 2026. PortWatch misses ships that switch off their tracking, and the same article says Gulf oil exports are back near their level before the war, so a reopening may change less than the counts suggest. It could still move half the basket at once, and we do not know which way:
+
+- **Down:** the war premium in freight rates disappears. A fall back to the prices of 27 February 2026, the last close before the stop, would be 19.5% for the tankers, about 9,800 NOK (tested, dollars, prices to 24 December 2026). K is harsher. Dry bulk would fall 8.5% on the same measure, about 4,200 NOK more, which K leaves out.
+- **Up:** more oil to carry. BIMCO expects demand for crude tankers to grow 10 to 12% in 2027 if the strait opens, against 2.5 to 4.5% if it stays closed ([S&P Global, 26 November 2026](https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/112626-tanker-rates-face-two-year-decline-regardless-of-middle-east-conflict-bimco)). DNB Carnegie wrote on [27 May 2026](https://www.dnb.no/dnbnyheter/no/bors-og-marked/dnb-carnegies-syn-pa-mpc-cont--ships--dof-group-og-frontline) that Frontline would be among the best placed.
+
+The months behind K and L had other causes, so they show how far these shares can move, not what a reopening would do. Neither is a forecast or a reason to trade.
+
+**What the table says:** a single bad month stays within the limits. A slump of a year like 2015 does not, even without buying after a fall, though it stops short of the review. J decides, not D. A reopened strait on its own stays inside the limits at the size assumed in K.
 
 ## 6. Start, length and stop
 
